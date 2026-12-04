@@ -3,120 +3,504 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Shobdo – English to Bengali dictionary</title>
-<meta name="theme-color" content="#0c1512">
+<title>Shobdo – IELTS Lexical & Bengali Dictionary</title>
+<meta name="theme-color" content="#091316">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Noto+Serif+Bengali:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-:root{--bg:#0c1512;--sf:#13211b;--ln:#26392f;--tx:#e9f2ed;--mu:#8ea699;--ac:#ff5a6e;--ok:#4fd6a0;--wn:#ffb84d;--on:#0c1512;--soft:rgba(255,90,110,.14)}
-:root[data-theme=light]{--bg:#e9f1ed;--sf:#fff;--ln:#cfdcd5;--tx:#10231b;--mu:#58705f;--ac:#d6304a;--ok:#16895c;--wn:#b8741a;--on:#fff;--soft:rgba(214,48,74,.12)}
+:root{
+  --bg:#091316;
+  --sf:#0f1d22;
+  --sf2:#15272e;
+  --ln:#223842;
+  --tx:#edf5f7;
+  --mu:#8ca5ad;
+  --ac:#14b8a6;
+  --ac2:#f59e0b;
+  --ok:#34d399;
+  --wn:#fbbf24;
+  --on:#051816;
+  --soft:rgba(20,184,166,.14);
+  --soft2:rgba(245,158,11,.13);
+  --glow:rgba(20,184,166,.16)
+}
+:root[data-theme=light]{
+  --bg:#f4f7f6;
+  --sf:#ffffff;
+  --sf2:#eef4f2;
+  --ln:#d5e0dc;
+  --tx:#0f2229;
+  --mu:#546d75;
+  --ac:#0f766e;
+  --ac2:#b45309;
+  --ok:#059669;
+  --wn:#d97706;
+  --on:#ffffff;
+  --soft:rgba(15,118,110,.1);
+  --soft2:rgba(180,83,9,.1);
+  --glow:rgba(15,118,110,.1)
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
-body:before{content:"";position:fixed;right:-140px;top:-140px;width:380px;height:380px;border-radius:50%;background:var(--ac);opacity:.13;pointer-events:none}
+body{
+  margin:0;
+  background:
+    radial-gradient(900px 420px at 85% -60px, var(--glow), transparent 65%),
+    var(--bg);
+  color:var(--tx);
+  font:15.5px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;
+  min-height:100vh;
+  overflow-x:hidden
+}
 .bn,.b{font-family:"Noto Serif Bengali","Nirmala UI","Kohinoor Bangla",serif}
-.wrap{position:relative;max-width:840px;margin:0 auto;padding:18px 16px 60px}
-header{display:flex;align-items:center;gap:10px;margin-bottom:22px;flex-wrap:wrap}
-.logo{display:flex;align-items:baseline;gap:10px;flex:1}
-.logo .bn{font-size:2.1rem;color:var(--ac);font-weight:700}
-.logo b{font-size:1.25rem;font-weight:800}
-.logo small{color:var(--mu)}
-button{font:inherit;color:inherit;cursor:pointer;background:none;border:1px solid var(--ln);border-radius:10px;padding:8px 14px;transition:border-color .15s,opacity .15s}
-button:hover:not(:disabled){border-color:var(--mu)}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.serif{font-family:"Fraunces",Georgia,serif}
+
+.wrap{position:relative;max-width:900px;margin:0 auto;padding:22px 18px 72px}
+
+header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  padding:14px 18px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  border-radius:16px;
+  margin-bottom:16px;
+  box-shadow:0 10px 30px rgba(0,0,0,.12)
+}
+.logo{display:flex;align-items:center;gap:12px}
+.brand-mark{
+  display:grid;
+  place-items:center;
+  width:46px;
+  height:46px;
+  border-radius:12px;
+  background:var(--soft);
+  border:1px solid rgba(20,184,166,.28);
+  color:var(--ac);
+  font-size:1.55rem;
+  font-weight:700
+}
+.brand-title{display:flex;flex-direction:column}
+.brand-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brand-title b{font-family:"Fraunces",Georgia,serif;font-size:1.3rem;letter-spacing:-.01em}
+.ielts-pill{
+  font-size:.7rem;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  padding:2px 8px;
+  border-radius:999px;
+  background:var(--soft2);
+  color:var(--ac2);
+  border:1px solid rgba(245,158,11,.28)
+}
+.brand-title small{color:var(--mu);font-size:.82rem}
+.hdr-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+button,select,textarea,input{font-family:inherit}
+button{
+  color:var(--tx);
+  cursor:pointer;
+  background:var(--sf2);
+  border:1px solid var(--ln);
+  border-radius:10px;
+  padding:8px 14px;
+  font-size:.9rem;
+  font-weight:600;
+  transition:border-color .15s,background .15s,transform .12s,opacity .15s
+}
+button:hover:not(:disabled){border-color:var(--ac)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--ac);
+  outline-offset:2px
+}
 button:disabled{opacity:.4;cursor:default}
 
-.sb{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.tabs{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  background:var(--sf);
+  padding:6px;
+  border:1px solid var(--ln);
+  border-radius:14px;
+  margin-bottom:16px
+}
+.tabs button{
+  background:transparent;
+  border-color:transparent;
+  padding:10px 14px;
+  border-radius:10px;
+  color:var(--mu)
+}
+.tabs button.on{
+  background:var(--ac);
+  color:var(--on);
+  font-weight:700;
+  box-shadow:0 4px 14px var(--glow)
+}
+
+.sb{display:flex;gap:10px;align-items:center;margin-bottom:12px}
 .sbox{position:relative;flex:1;display:flex;align-items:center;min-width:0}
-.sbox input{width:100%;padding:11px 36px 11px 12px;font:1rem "Bricolage Grotesque",system-ui,sans-serif;background:var(--sf);color:var(--tx);border:1px solid var(--ln);border-radius:10px}
+.sbox input{
+  width:100%;
+  padding:13px 40px 13px 15px;
+  font-size:1rem;
+  background:var(--sf);
+  color:var(--tx);
+  border:1px solid var(--ln);
+  border-radius:12px
+}
+.sbox input:focus{border-color:var(--ac);outline:none}
 .sbox input::placeholder{color:var(--mu)}
-.clr{position:absolute;right:6px;border:0;padding:4px 8px;color:var(--mu);font-size:1.1rem;line-height:1;border-radius:6px}
+.clr{
+  position:absolute;
+  right:8px;
+  background:transparent;
+  border:0;
+  padding:4px 8px;
+  color:var(--mu);
+  font-size:1.15rem;
+  line-height:1
+}
 .clr:hover{color:var(--tx)}
+.go,.on-btn{
+  background:var(--ac);
+  border-color:var(--ac);
+  color:var(--on);
+  font-weight:700
+}
+.go{padding:13px 20px;border-radius:12px}
 
-.go,.on-btn{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:600}
-.tabs{display:flex;gap:6px;margin:0 0 12px}
-.tabs button{flex:1;padding:9px 14px;border:1px solid var(--ln);border-radius:10px;color:var(--tx)}
-.tabs button.on{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:600}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.chip{
+  border-radius:999px;
+  padding:4px 13px;
+  font-size:.84rem;
+  font-weight:600;
+  background:var(--sf)
+}
+.chip.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
 
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
-.chip{border-radius:20px;padding:4px 13px;font-size:.88rem}
-.chip.on{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600}
-
-.sheet,.card{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:16px;margin-bottom:12px}
+.sheet,.card{
+  background:var(--sf);
+  border:1px solid var(--ln);
+  border-radius:16px;
+  padding:18px;
+  margin-bottom:14px
+}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sp{flex:1}
-.row h2{margin:0;font-size:1.6rem;line-height:1.2;font-weight:800;overflow-wrap:anywhere}
-.ib{padding:4px 10px;font-size:.88rem}
-.mu{color:var(--mu);font-size:.93rem}
+.row h2{
+  margin:0;
+  font-family:"Fraunces",Georgia,serif;
+  font-size:1.85rem;
+  line-height:1.15;
+  font-weight:700;
+  overflow-wrap:anywhere
+}
+.ib{padding:5px 11px;font-size:.86rem}
+.mu{color:var(--mu);font-size:.9rem}
 .ac{color:var(--ac)}
-.big{font-size:1.65rem;font-weight:700;color:var(--ac);line-height:1.4;margin:6px 0;animation:rv .45s ease-out}
-@keyframes rv{from{opacity:0;filter:blur(6px);transform:translateY(4px)}}
+.big{
+  font-size:1.55rem;
+  font-weight:700;
+  color:var(--ac);
+  line-height:1.45;
+  margin:8px 0;
+  animation:rv .4s ease-out
+}
+@keyframes rv{from{opacity:0;transform:translateY(4px)}}
 @media(prefers-reduced-motion:reduce){.big{animation:none}}
 
-.seg{display:inline-flex;border:1px solid var(--ln);border-radius:12px;overflow:hidden}
-.seg button{border:0;border-radius:0;text-transform:capitalize;padding:6px 13px;font-size:.88rem}
-.seg .on.new{background:var(--mu);color:var(--bg);font-weight:600}
-.seg .on.learning{background:var(--wn);color:#1b1300;font-weight:600}
-.seg .on.mastered{background:var(--ok);color:#06231a;font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:11px;overflow:hidden;background:var(--sf2)}
+.seg button{border:0;border-radius:0;background:transparent;text-transform:capitalize;padding:6px 12px;font-size:.84rem}
+.seg .on.new{background:var(--mu);color:var(--bg);font-weight:700}
+.seg .on.learning{background:var(--wn);color:#1b1300;font-weight:700}
+.seg .on.mastered{background:var(--ok);color:#042017;font-weight:700}
 
-.fm{margin:12px 0 0;padding:10px 14px;border-left:4px solid var(--ac);background:var(--soft);border-radius:0 12px 12px 0;font-size:.95rem}
-.short-box{margin:8px 0 12px;padding:10px 14px;background:var(--bg);border:1px solid var(--ln);border-radius:10px;font-size:.96rem}
+.fm{
+  margin:8px 0 12px;
+  padding:9px 14px;
+  border-left:4px solid var(--ac2);
+  background:var(--soft2);
+  border-radius:0 10px 10px 0;
+  font-size:.92rem
+}
 
-.ps{border-top:1px solid var(--ln);margin-top:14px;padding-top:14px}
-.ph{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
-.tag{background:var(--soft);color:var(--ac);border-radius:6px;padding:2px 9px;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+/* AI Overview English Box */
+.exp-box{
+  margin:10px 0 12px;
+  padding:16px 18px;
+  background:var(--sf2);
+  border:1px solid var(--ln);
+  border-radius:14px;
+  font-size:.96rem
+}
+.exp-head{
+  margin:0 0 10px;
+  padding-bottom:7px;
+  border-bottom:1px dashed var(--ln);
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap
+}
+.exp-k{
+  font-weight:700;
+  color:var(--ac2)
+}
+.exp-summary{
+  margin:0 0 12px;
+  line-height:1.6;
+  color:var(--tx)
+}
+.exp-sub-lbl{
+  font-weight:800;
+  color:var(--tx);
+  margin:8px 0 6px;
+  font-size:1rem
+}
+.exp-senses{
+  margin:4px 0 2px;
+  padding-left:20px
+}
+.exp-senses li{
+  margin-bottom:8px;
+  line-height:1.55
+}
+.exp-note{
+  margin-top:8px;
+  font-size:.8rem;
+  color:var(--mu)
+}
+
+.hero-ex{
+  margin:10px 0 14px;
+  padding:10px 14px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  border-left:4px solid var(--ac2);
+  border-radius:12px
+}
+.hero-ex-lbl{
+  font-size:.72rem;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:var(--ac2);
+  margin-bottom:4px
+}
+
+.ps{border-top:1px solid var(--ln);margin-top:16px;padding-top:16px}
+.ph{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.tag{
+  background:var(--soft);
+  color:var(--ac);
+  border:1px solid rgba(20,184,166,.22);
+  border-radius:6px;
+  padding:2px 8px;
+  font-size:.75rem;
+  font-weight:800;
+  text-transform:lowercase;
+  letter-spacing:.03em
+}
 .ps p{margin:6px 0 10px}
 .def-list{margin:6px 0 10px;padding-left:18px}
-.def-list li{margin-bottom:6px}
+.def-list li{margin-bottom:5px}
 
 .vfw{overflow-x:auto;margin:10px 0}
-.vf{border-collapse:collapse;width:100%;max-width:640px}
-.vf th,.vf td{border:1px solid var(--ln);padding:5px 10px;text-align:center;font-size:.92rem}
-.vf th{background:var(--soft);color:var(--ac);font-size:.8rem;font-weight:700}
+.vf{border-collapse:collapse;width:100%;max-width:660px;border-radius:10px;overflow:hidden}
+.vf th,.vf td{border:1px solid var(--ln);padding:6px 10px;text-align:center;font-size:.9rem}
+.vf th{background:var(--soft);color:var(--ac);font-size:.78rem;font-weight:700}
 .vf td.hl{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:700}
 
-.ex{display:flex;gap:10px;margin:8px 0;padding-left:12px;border-left:2px solid var(--ln);align-items:flex-start}
+.ex{
+  display:flex;
+  gap:10px;
+  margin:8px 0;
+  padding:8px 12px;
+  background:var(--sf2);
+  border-left:3px solid var(--ac);
+  border-radius:0 10px 10px 0;
+  align-items:flex-start
+}
 .ex>div{flex:1}
 
-.sa{margin:8px 0;font-size:.95rem}
+.sa{margin:10px 0;font-size:.94rem}
 .sa b{color:var(--ac)}
-.sa>div{margin-top:4px}
-.pl{display:inline-flex;align-items:center;gap:5px;margin:2px 6px 2px 0;padding:2px 10px;border-radius:14px;font-size:.88rem;background:none}
+.sa>div{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}
+.pl{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  margin:0;
+  padding:4px 11px;
+  border-radius:999px;
+  font-size:.86rem;
+  background:var(--sf2)
+}
 .pl:hover{border-color:var(--ac);color:var(--ac)}
-.pl.cur-form{border-color:var(--ac);background:var(--soft);font-weight:600}
-.pos-mini{font-size:.73rem;font-weight:700;color:var(--ac);background:var(--soft);padding:0 5px;border-radius:6px;text-transform:lowercase}
+.pl.cur-form{border-color:var(--ac2);background:var(--soft2);font-weight:700}
+.pos-mini{
+  font-size:.72rem;
+  font-weight:800;
+  color:var(--ac2);
+  background:var(--soft2);
+  padding:0 6px;
+  border-radius:999px;
+  text-transform:lowercase
+}
+.pill-bn{
+  font-size:.82rem;
+  color:var(--ac);
+  font-weight:600
+}
+.rank-num{font-size:.72rem;color:var(--mu);font-weight:700}
 
-.mi{display:inline-flex;align-items:baseline;gap:5px;margin:3px 10px 3px 0;padding:3px 9px;background:var(--bg);border:1px solid var(--ln);border-radius:8px}
-.mi small{font-size:.82rem}
+.mi{
+  display:inline-flex;
+  align-items:baseline;
+  gap:5px;
+  margin:3px 8px 3px 0;
+  padding:4px 10px;
+  background:var(--sf2);
+  border:1px solid var(--ln);
+  border-radius:8px
+}
+.mi small{font-size:.8rem}
 
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
-.tools input,.tools select{background:var(--sf);border:1px solid var(--ln);border-radius:10px;color:var(--tx);padding:8px 12px;font:inherit}
+.tools input,.tools select{
+  background:var(--sf);
+  border:1px solid var(--ln);
+  border-radius:10px;
+  color:var(--tx);
+  padding:8px 12px;
+  font-size:.9rem
+}
 .tools input{flex:1;min-width:160px}
 
-.bar{display:flex;height:8px;border-radius:99px;background:var(--ln);overflow:hidden;margin-top:10px}
+.bar{display:flex;height:8px;border-radius:99px;background:var(--sf2);overflow:hidden;margin-top:10px}
 .bar i{display:block;height:100%;transition:width .3s ease}
 
-.st{border:0;border-radius:6px;padding:3px 10px;font-size:.78rem;font-weight:600;background:var(--ln);text-transform:capitalize}
-.st[data-s=learning]{background:rgba(255,184,77,.3);color:var(--wn)}
-.st[data-s=mastered]{background:rgba(79,214,160,.25);color:var(--ok)}
-.done{opacity:.72}
+.hist-card{padding:15px 17px}
+.hist-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hist-bn-main{
+  margin-top:8px;
+  font-size:1.12rem;
+  font-weight:700;
+  color:var(--ac);
+  line-height:1.45
+}
+.hist-syn{
+  margin-top:6px;
+  font-size:.88rem;
+  color:var(--tx);
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:5px
+}
+.hist-syn-lbl{
+  font-size:.74rem;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  color:var(--ac2);
+  background:var(--soft2);
+  padding:1px 7px;
+  border-radius:5px
+}
+.hist-meta{
+  margin-top:8px;
+  padding-top:8px;
+  border-top:1px dashed var(--ln);
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  font-size:.84rem;
+  color:var(--mu)
+}
 
-.lk{border:0;padding:0;background:none;font-weight:700;font-size:1.08rem;color:var(--tx);text-decoration:underline dotted;text-underline-offset:4px}
+.st{
+  border:0;
+  border-radius:6px;
+  padding:3px 10px;
+  font-size:.76rem;
+  font-weight:700;
+  background:var(--sf2);
+  text-transform:capitalize
+}
+.st[data-s=learning]{background:rgba(251,191,36,.2);color:var(--wn)}
+.st[data-s=mastered]{background:rgba(52,211,153,.2);color:var(--ok)}
+.done{opacity:.76}
+
+.lk{
+  border:0;
+  padding:0;
+  background:none;
+  font-family:"Fraunces",Georgia,serif;
+  font-weight:700;
+  font-size:1.22rem;
+  color:var(--tx);
+  text-decoration:underline dotted var(--mu);
+  text-underline-offset:4px
+}
 .lk:hover{color:var(--ac)}
 
-.fc{text-align:center;padding:44px 16px;min-height:220px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center}
-.fc h2{font-size:2.5rem;margin:0}
+.fc{
+  text-align:center;
+  padding:42px 18px;
+  min-height:220px;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center
+}
+.fc h2{font-family:"Fraunces",Georgia,serif;font-size:2.4rem;margin:0}
 .fc .big{margin:0 0 8px}
 
-textarea{width:100%;font:1rem "Bricolage Grotesque",system-ui,sans-serif;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:10px;margin:8px 0;resize:vertical}
+textarea{
+  width:100%;
+  font-size:.96rem;
+  background:var(--sf2);
+  color:var(--tx);
+  border:1px solid var(--ln);
+  border-radius:10px;
+  padding:10px 12px;
+  margin:8px 0;
+  resize:vertical
+}
 
-#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 18px;border-radius:20px;display:none;z-index:99;font-size:.92rem;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+#toast{
+  position:fixed;
+  left:50%;
+  bottom:22px;
+  transform:translateX(-50%);
+  background:var(--tx);
+  color:var(--bg);
+  padding:9px 18px;
+  border-radius:999px;
+  display:none;
+  z-index:99;
+  font-size:.9rem;
+  font-weight:700;
+  box-shadow:0 8px 24px rgba(0,0,0,.35)
+}
 
-@media(max-width:560px){
-  .logo small{display:none}
-  .row h2{font-size:1.35rem}
-  .seg button{padding:5px 9px;font-size:.82rem}
+@media(max-width:600px){
+  .brand-title small{display:none}
+  .row h2{font-size:1.45rem}
+  .seg button{padding:5px 9px;font-size:.8rem}
+  .go{padding:12px 15px}
 }
 </style>
 </head>
@@ -124,37 +508,47 @@ textarea{width:100%;font:1rem "Bricolage Grotesque",system-ui,sans-serif;backgro
 <div class="wrap">
   <header>
     <div class="logo">
-      <span class="bn">শব্দ</span>
-      <b>Shobdo</b>
-      <small>English → বাংলা Dictionary & IELTS Builder</small>
+      <div class="brand-mark bn">শব্দ</div>
+      <div class="brand-title">
+        <div class="brand-top">
+          <b>Shobdo</b>
+          <span class="ielts-pill">IELTS Lexicon</span>
+        </div>
+        <small>English → বাংলা Vocabulary & Academic Word Studio</small>
+      </div>
     </div>
-    <button class="ib" id="th" title="Switch theme" aria-label="Switch theme">◐</button>
+    <div class="hdr-actions">
+      <button class="ib" id="keyBtn" title="Change or reset Gemini API key">🔑 Gemini API</button>
+      <button class="ib" id="th" title="Switch theme" aria-label="Switch theme">◐</button>
+    </div>
   </header>
 
   <nav class="tabs">
-    <button id="t1" class="on">Translate</button>
+    <button id="t1" class="on">🔍 Lookup & Study</button>
     <button id="t2">📚 History (<span id="cnt">0</span>)</button>
   </nav>
 
-  <!-- TRANSLATE TAB -->
+  <!-- LOOKUP TAB -->
   <section id="p1">
     <div class="sb">
       <div class="sbox">
-        <input id="q" placeholder="Type any English word (e.g. went, achieve, beautiful)…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="English word">
+        <input id="q" placeholder="Enter an IELTS word or form (e.g. untangle, mitigate, went, substantial)…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="English word">
         <button class="clr" id="clr" title="Clear" aria-label="Clear search" hidden>×</button>
       </div>
-      <button class="go" id="go">Translate</button>
+      <button class="go" id="go">Lookup</button>
     </div>
     <div id="recent" class="chips"></div>
     <div id="out">
-      <p class="mu">Type any English word in any form. Get multiple Bengali meanings, short explanations, balanced synonyms, tagged word forms (v, n, adj, adv), verb forms (only for verbs), examples, and compact study exports.</p>
+      <div class="sheet">
+        <p class="mu" style="margin:0">Search any English word to inspect AI Overview word meanings, Bengali meanings, ranked synonyms, tagged word forms & family, verb conjugation tables, sample sentences, and IELTS sentence practice.</p>
+      </div>
     </div>
   </section>
 
   <!-- HISTORY TAB -->
   <section id="p2" hidden>
     <div class="tools">
-      <input id="wf" placeholder="Search saved words or meanings…" aria-label="Search history">
+      <input id="wf" placeholder="Search saved words, Bengali meanings, or synonyms…" aria-label="Search history">
       <select id="srt" aria-label="Sort words">
         <option value="recent">Recent first</option>
         <option value="alpha">A → Z</option>
@@ -180,6 +574,25 @@ textarea{width:100%;font:1rem "Bricolage Grotesque",system-ui,sans-serif;backgro
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* --- EMBEDDED GEMINI API KEY --- */
+const DEFAULT_GEMINI_KEY = 'AIzaSyDmWLqTlTmFx4jw9OP21KUXLOP59Fl1lsI';
+const GEMINI_KEY_STORAGE = 'shobdo_gemini_key_override';
+
+function getGeminiKey() {
+  try {
+    const ov = localStorage.getItem(GEMINI_KEY_STORAGE);
+    return (ov && ov.trim()) || DEFAULT_GEMINI_KEY;
+  } catch (e) {
+    return DEFAULT_GEMINI_KEY;
+  }
+}
+function setGeminiKey(k) {
+  try {
+    if (k && k.trim()) localStorage.setItem(GEMINI_KEY_STORAGE, k.trim());
+    else localStorage.setItem(GEMINI_KEY_STORAGE, DEFAULT_GEMINI_KEY);
+  } catch (e) {}
+}
 
 /* --- VERB FORMS & MORPHOLOGY ENGINE --- */
 const KS = ['v1','v2','v3','ing','s'];
@@ -213,7 +626,7 @@ const IR = {}, RV = {};
   });
 });
 
-const DB = /^(begin|forget|admit|prefer|refer|occur|commit|submit|permit|upset|regret|control|compel|propel|repel|excel|equip|transfer|transmit|omit|ban|plan|stop|drop|shop|chat|grab|rob|rub|nod|hug|fit|pat|tap|tip|dip|sip|slip|skip|trip|wrap|trap|clap|snap|step|stir|star|scar|scan|sin|spin|win|run|cut|put|set|get|let|sit|hit|wet|pet|net|bet|beg|dig|jog|log|tag|drag|plug)$/;
+const DB = /^(begin|forget|admit|prefer|refer|occur|commit|submit|permit|upset|regret|control|compel|propel|repel|excel|equip|transfer|transmit|omit|ban|plan|stop|drop|shop|chat|grab|rob|rub|nod|hug|fit|pat|tap|tip|dip|sip|slip|skip|trip|wrap|trap|clap|snap|step|stir|star|scar|scan|sin|spin|win|run|cut|put|set|get|let|sit|hit|wet|pet|net|bet|beg|dig|jog|log|tag|drag|plug|hug)$/;
 const SP = {have:'has', be:'is', do:'does', go:'goes'};
 
 function forms(b) {
@@ -268,10 +681,11 @@ const degree = b => {
 
 /* --- STATE & STORAGE --- */
 let words = [], cur = null, q = [], qi = 0, flip = false, filt = 'all', timer = null, rid = 0, seq = 1;
-const STORE_KEY = 'bnwords_v6';
+const STORE_KEY = 'bnwords_v18';
+const BN_WORD_CACHE = {};
 
 try {
-  const raw = localStorage.getItem(STORE_KEY) || localStorage.getItem('bnwords_v5') || localStorage.getItem('bnwords');
+  const raw = localStorage.getItem(STORE_KEY) || localStorage.getItem('bnwords_v17') || localStorage.getItem('bnwords_v16') || localStorage.getItem('bnwords_v15') || localStorage.getItem('bnwords_v14') || localStorage.getItem('bnwords_v13') || localStorage.getItem('bnwords_v12') || localStorage.getItem('bnwords_v11') || localStorage.getItem('bnwords_v10') || localStorage.getItem('bnwords_v9') || localStorage.getItem('bnwords_v8') || localStorage.getItem('bnwords_v7') || localStorage.getItem('bnwords_v6') || localStorage.getItem('bnwords_v5') || localStorage.getItem('bnwords');
   words = JSON.parse(raw || '[]');
 } catch (e) {}
 
@@ -281,6 +695,7 @@ words.forEach(w => {
   w.last = w.last || w.id || Date.now();
   w.revs = w.revs || 0;
   w.seen = w.seen || {};
+  w.glossBn = w.glossBn || {};
 });
 
 const nextId = () => Date.now() * 100 + (seq++ % 100);
@@ -386,7 +801,102 @@ async function tr(t) {
   }
 }
 
-/* --- TEXT & FORMATTING HELPERS --- */
+/* Gemini API AI Overview style explanation for any word (English-only AI Overview box) */
+async function fetchGeminiOverview(word) {
+  const apiKey = getGeminiKey();
+  if (!apiKey || !word) return {data: null, error: 'No Gemini API key'};
+  const capW = word.charAt(0).toUpperCase() + word.slice(1);
+  const models = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-2.0-flash'];
+  let lastError = '';
+
+  for (const model of models) {
+    try {
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=` + encodeURIComponent(apiKey),
+        {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            contents: [{
+              parts: [{
+                text: `Write a natural, clear AI Overview dictionary entry for the word "${word}" in English only.
+Return ONLY valid JSON with this exact format:
+{
+  "overview": "${capW} (<part of speech>) means <clear, natural summary of primary and secondary meanings>.",
+  "meanings": [
+    {"label": "<Category label such as Physical, Figurative, Core, or General>", "definition": "<Clear, specific definition>"}
+  ]
+}
+Rules:
+- Match the exact style of an AI Overview dictionary summary for "${word}".
+- Provide 2 to 3 distinct, specific items under "meanings".
+- Write naturally in plain English without meta-talk or generic templates.`
+              }]
+            }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              temperature: 0.25
+            }
+          })
+        }
+      );
+
+      if (!resp.ok) {
+        let msg = `HTTP ${resp.status}`;
+        try {
+          const errJson = await resp.json();
+          if (errJson?.error?.message) msg = errJson.error.message;
+        } catch (e) {}
+        lastError = msg;
+        continue;
+      }
+
+      const data = await resp.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const cleanJson = rawText.replace(/^```(?:json)?\s*|\s*```$/g, '').trim();
+      const parsed = JSON.parse(cleanJson);
+      if (parsed && typeof parsed === 'object') {
+        const overview = String(parsed.overview || '').trim();
+        const meanings = Array.isArray(parsed.meanings)
+          ? parsed.meanings.slice(0, 4).map(m => ({
+              label: String(m.label || '').trim(),
+              definition: String(m.definition || '').trim()
+            })).filter(m => m.definition)
+          : [];
+        if (overview || meanings.length) {
+          return {data: {overview, meanings, model}, error: ''};
+        }
+      }
+      lastError = 'Empty AI response';
+    } catch (e) {
+      lastError = e?.message || 'Request failed';
+    }
+  }
+
+  return {data: null, error: lastError || 'Gemini request failed'};
+}
+
+async function glossWordBn(term) {
+  const k = String(term || '').trim().toLowerCase();
+  if (!k) return '';
+  if (BN_WORD_CACHE[k]) return BN_WORD_CACHE[k];
+  const saved = words.find(x => x.word.toLowerCase() === k);
+  if (saved) {
+    const g = topBengaliMeanings(saved, 1)[0] || saved.bn || '';
+    if (g) {
+      BN_WORD_CACHE[k] = g;
+      return g;
+    }
+  }
+  const res = await tr(k);
+  const firstBn = res && res.t
+    ? res.t.split(/[,;।/]+/).map(s => s.trim()).filter(Boolean)[0] || ''
+    : '';
+  if (firstBn) BN_WORD_CACHE[k] = firstBn;
+  return firstBn;
+}
+
+/* --- TEXT, RANKED SYNONYMS & MORPHOLOGY HELPERS --- */
 const out = h => $('#out').innerHTML = h;
 const cap = t => {
   t = String(t || '').trim();
@@ -394,14 +904,141 @@ const cap = t => {
   t = t.charAt(0).toUpperCase() + t.slice(1);
   return /[.!?]$/.test(t) ? t : t + '.';
 };
-const add = (a, s, n = 10) => {
-  s = String(s || '').trim();
-  if (s && a.length < n && !a.some(x => x.toLowerCase() === s.toLowerCase())) a.push(s);
+const addRanked = (a, s, maxN = 12) => {
+  s = String(s || '').trim().toLowerCase();
+  if (!s || /\s/.test(s) || a.length >= maxN) return;
+  if (!a.includes(s)) a.push(s);
 };
-/* Balanced synonym cap: enough variety without overwhelming (max 12 across POS) */
-const uni = (w, k, max = 12) => [...new Set((w.pos || []).flatMap(p => p[k] || []))].slice(0, max);
-const escRe = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+function rankedSynonyms(w, max = 12) {
+  const rankMap = new Map();
+  const bump = (term, points) => {
+    const t = String(term || '').trim().toLowerCase();
+    if (!t || t === String(w.word || '').toLowerCase() || /\s/.test(t)) return;
+    rankMap.set(t, (rankMap.get(t) || 0) + points);
+  };
+
+  (w.pos || []).forEach(p => {
+    (p.syn || []).forEach((s, idx) => {
+      bump(s, Math.max(10, 100 - idx * 6));
+    });
+  });
+
+  return [...rankMap.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, max)
+    .map(([word, score], idx) => ({word, score, rank: idx + 1}));
+}
+
+const uni = (w, k, max = 12) => {
+  if (k === 'syn') return rankedSynonyms(w, max).map(x => x.word);
+  return [...new Set((w.pos || []).flatMap(p => p[k] || []))].slice(0, max);
+};
+
+function topBengaliMeanings(w, count = 5) {
+  const list = [];
+  const pushBn = val => {
+    String(val || '')
+      .split(/[,;।/]+/)
+      .map(s => s.trim())
+      .filter(Boolean)
+      .forEach(item => {
+        if (list.length < count && !list.includes(item)) list.push(item);
+      });
+  };
+  pushBn(w.direct_bn);
+  (w.pos || []).forEach(p => {
+    (p.mean || []).forEach(m => pushBn(m.bn));
+    pushBn(p.bn);
+  });
+  pushBn(w.short_bn);
+  pushBn(w.bn);
+  return list.slice(0, count);
+}
+
+const shortenDef = d => {
+  const clean = String(d || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return '';
+  return clean.length > 200 ? clean.slice(0, 197).trim() + '…' : clean;
+};
+
+/* Builds AI Overview English block (no Bengali inside the AI Overview box, no robotic templates) */
+function buildAiOverviewBlock(w) {
+  const word = w.word || '';
+  const mainPos = (w.pos && w.pos[0] && w.pos[0].pos && w.pos[0].pos !== 'meaning') ? w.pos[0].pos : '';
+
+  if (w.aiOverview && (w.aiOverview.overview || (w.aiOverview.meanings && w.aiOverview.meanings.length))) {
+    return {
+      word,
+      overview: w.aiOverview.overview || '',
+      meanings: w.aiOverview.meanings || [],
+      isAi: true,
+      note: ''
+    };
+  }
+
+  const meanings = [];
+  const pushItem = (label, definition) => {
+    const clean = shortenDef(definition);
+    if (!clean) return;
+    if (meanings.some(x => x.definition.toLowerCase() === clean.toLowerCase())) return;
+    if (meanings.length >= 3) return;
+    meanings.push({label: label || '', definition: clean});
+  };
+
+  (w.pos || []).forEach(p => {
+    if (p.def) pushItem(toShortPos(p.pos), p.def);
+    (p.more || []).forEach(m => pushItem(toShortPos(p.pos), m));
+  });
+
+  let overview = '';
+  if (meanings.length >= 2) {
+    const d1 = meanings[0].definition.replace(/\.$/, '');
+    const d2 = meanings[1].definition.replace(/\.$/, '');
+    overview = `${cap(word).replace(/\.$/, '')}${mainPos ? ` (${mainPos})` : ''} means ${d1.charAt(0).toLowerCase() + d1.slice(1)}, or ${d2.charAt(0).toLowerCase() + d2.slice(1)}.`;
+  } else if (meanings.length === 1) {
+    const d1 = meanings[0].definition.replace(/\.$/, '');
+    overview = `${cap(word).replace(/\.$/, '')}${mainPos ? ` (${mainPos})` : ''} means ${d1.charAt(0).toLowerCase() + d1.slice(1)}.`;
+  }
+
+  return {
+    word,
+    overview,
+    meanings,
+    isAi: false,
+    note: w.aiError ? `Gemini note: ${w.aiError}` : ''
+  };
+}
+
+function describeTypedForm(c) {
+  const typed = String(c.typed || '').trim();
+  const base = String(c.word || '').trim();
+  if (!typed) return '';
+  const hl = (c.form && c.form.keys) || [];
+  if (hl.length) {
+    const formDesc = hl.map(k => NM[k]).join(' and ');
+    return typed.toLowerCase() !== base.toLowerCase()
+      ? `“${typed}” is ${formDesc} of “${base}”.`
+      : `“${typed}” is used here in ${formDesc}.`;
+  }
+  if (typed.toLowerCase() !== base.toLowerCase()) {
+    return `“${typed}” maps to base form “${base}”.`;
+  }
+  const posTags = [...new Set((c.pos || []).map(p => `${p.pos} (${toShortPos(p.pos)})`).filter(Boolean))];
+  return posTags.length
+    ? `“${typed}” is in base/dictionary form (${posTags.join(', ')}).`
+    : `“${typed}” is in base form.`;
+}
+
+function mainSampleSentence(w) {
+  for (const p of (w.pos || [])) {
+    const ex = (p.examples || []).find(e => e && e.en);
+    if (ex) return ex;
+  }
+  return null;
+}
+
+const escRe = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const PT_MAP = {n:'noun', v:'verb', adj:'adjective', adv:'adverb'};
 
 function stemWord(w) {
@@ -435,8 +1072,8 @@ function buildTaggedForms(word, posList, famItems = []) {
   const put = (w, tag) => {
     w = String(w || '').toLowerCase().trim();
     if (!w || w === b || /\s/.test(w)) return;
-    if (!map.has(w)) map.set(w, tag || guessPosTag(w, b, posList));
-    else if (!map.get(w) && tag) map.set(w, tag);
+    if (!map.has(w)) map.set(w, {w, tag: tag || guessPosTag(w, b, posList), bn: BN_WORD_CACHE[w] || ''});
+    else if (!map.get(w).tag && tag) map.get(w).tag = tag;
   };
 
   const hasPos = p => (posList || []).some(x => x.pos === p);
@@ -468,18 +1105,24 @@ function buildTaggedForms(word, posList, famItems = []) {
     }
   });
 
-  return [...map.entries()].slice(0, 14).map(([w, tag]) => ({w, tag}));
+  return [...map.values()].slice(0, 14);
 }
 
-const normalizeFam = (fam, word, posList) => {
+const normalizeFam = (fam, word, posList, glossBn = {}) => {
   if (!Array.isArray(fam)) return [];
   return fam.map(item => {
-    if (typeof item === 'string') return {w: item, tag: guessPosTag(item, word, posList)};
-    return {w: item.w, tag: item.tag || guessPosTag(item.w, word, posList)};
+    if (typeof item === 'string') {
+      return {w: item, tag: guessPosTag(item, word, posList), bn: glossBn[item.toLowerCase()] || BN_WORD_CACHE[item.toLowerCase()] || ''};
+    }
+    const key = String(item.w || '').toLowerCase();
+    return {
+      w: item.w,
+      tag: item.tag || guessPosTag(item.w, word, posList),
+      bn: item.bn || glossBn[key] || BN_WORD_CACHE[key] || ''
+    };
   });
 };
 
-/* STRICT RULE: Only return V1/V2/V3/V-ing/V-s table if this POS is actually a verb */
 const fmOf = (p, w) => {
   const b = String(w).toLowerCase();
   if (/\s/.test(b)) return [];
@@ -491,7 +1134,7 @@ const fmOf = (p, w) => {
 
 function allSearchableForms(e) {
   const f = new Set([String(e.word).toLowerCase(), ...Object.keys(e.seen || {})]);
-  normalizeFam(e.fam, e.word, e.pos).forEach(x => f.add(x.w.toLowerCase()));
+  normalizeFam(e.fam, e.word, e.pos, e.glossBn).forEach(x => f.add(x.w.toLowerCase()));
   (e.pos || []).forEach(p => {
     if (p.pos === 'verb' && p.forms) {
       Object.values(p.forms).forEach(v => String(v).toLowerCase().split('/').forEach(y => y && f.add(y)));
@@ -539,7 +1182,7 @@ async function lookup() {
     return touch(hit, k, w);
   }
 
-  out('<p class="mu">Looking up meanings, synonyms, tagged forms & examples…</p>');
+  out('<div class="sheet"><p class="mu" style="margin:0">Looking up AI Overview, Bengali meanings, form info, synonyms & examples…</p></div>');
   try {
     let head = k, dd = null, v = false;
     const multi = /\s/.test(k);
@@ -580,28 +1223,33 @@ async function lookup() {
     const r = await build(head, dd, multi, v, k);
     if (id !== rid) return;
     if (!r) {
-      return out(`<p class="mu">“${esc(w)}” was not found. Check the spelling or your internet connection.</p>`);
+      return out(`<div class="sheet"><p class="mu" style="margin:0">“${esc(w)}” was not found. Check the spelling or your internet connection.</p></div>`);
     }
     adopt(r, k, w);
   } catch (e) {
-    if (id === rid) out('<p class="mu">Lookup failed. Check your internet connection and try again.</p>');
+    if (id === rid) out('<div class="sheet"><p class="mu" style="margin:0">Lookup failed. Check your internet connection and try again.</p></div>');
   }
 }
 
 async function build(head, dd, multi, v, k) {
   const qEnc = encodeURIComponent(head);
-  const [g, dmExact, dmSyn, dmMl, dmAnt] = await Promise.all([
+  const [g, directBnRes, dmExact, dmSyn, dmMl, dmAnt, aiRes] = await Promise.all([
     gt(head),
+    k !== head ? tr(k) : Promise.resolve(null),
     !multi ? dm('sp=' + qEnc + '&max=8') : Promise.resolve([]),
     !multi ? dm('rel_syn=' + qEnc + '&max=20') : Promise.resolve([]),
-    !multi ? dm('ml=' + qEnc + '&max=16') : Promise.resolve([]),
-    !multi ? dm('rel_ant=' + qEnc + '&max=12') : Promise.resolve([])
+    !multi ? dm('ml=' + qEnc + '&max=14') : Promise.resolve([]),
+    !multi ? dm('rel_ant=' + qEnc + '&max=10') : Promise.resolve([]),
+    fetchGeminiOverview(head)
   ]);
 
-  if (!g && !dd && !(dmExact && dmExact.length)) return null;
+  const aiOverview = aiRes?.data || null;
+  const aiError = aiRes?.error || '';
+
+  if (!g && !dd && !aiOverview && !(dmExact && dmExact.length)) return null;
 
   const G = g || {t: '', bd: [], ss: {}, df: {}, ex: []};
-  if (!dd && !multi && !G.bd.length && !(dmExact && dmExact.length) && String(G.t).toLowerCase() === k) {
+  if (!dd && !aiOverview && !multi && !G.bd.length && !(dmExact && dmExact.length) && String(G.t).toLowerCase() === k) {
     return null;
   }
 
@@ -614,34 +1262,31 @@ async function build(head, dd, multi, v, k) {
     return P[n] || (P[n] = {pos: n, mean: [], defs: [], examples: [], syn: [], ant: []});
   };
 
-  /* 1. Merge Free Dictionary API data */
   (dd || []).forEach(d => (d.meanings || []).forEach(m => {
     const p = get(m.partOfSpeech);
     (m.definitions || []).forEach(x => {
-      add(p.defs, x.definition, 3);
+      addRanked(p.defs, x.definition, 3);
       if (x.example && p.examples.length < 3) p.examples.push({en: cap(x.example), bn: ''});
-      (x.synonyms || []).forEach(a => add(p.syn, a, 10));
-      (x.antonyms || []).forEach(a => add(p.ant, a, 8));
+      (x.synonyms || []).forEach(a => addRanked(p.syn, a, 12));
+      (x.antonyms || []).forEach(a => addRanked(p.ant, a, 8));
     });
-    (m.synonyms || []).forEach(a => add(p.syn, a, 10));
-    (m.antonyms || []).forEach(a => add(p.ant, a, 8));
+    (m.synonyms || []).forEach(a => addRanked(p.syn, a, 12));
+    (m.antonyms || []).forEach(a => addRanked(p.ant, a, 8));
   }));
 
-  /* 2. Merge Google Translate POS Bengali & English meanings, definitions & synonyms */
   (G.bd || []).forEach(e => {
     const p = get(e.pos || 'meaning');
     p.mean = (e.w || []).filter(x => x.bn).slice(0, 7);
   });
-  Object.entries(G.ss || {}).forEach(([n, a]) => a.forEach(x => add(get(n).syn, x, 10)));
+  Object.entries(G.ss || {}).forEach(([n, a]) => a.forEach(x => addRanked(get(n).syn, x, 12)));
   Object.entries(G.df || {}).forEach(([n, a]) => a.forEach(x => {
     const p = get(n);
-    add(p.defs, x.def, 3);
+    addRanked(p.defs, x.def, 3);
     if (x.ex && p.examples.length < 3) {
       p.examples.push({en: cap(String(x.ex).replace(/<[^>]+>/g, '')), bn: ''});
     }
   }));
 
-  /* 3. Merge Datamuse exact POS & balanced synonyms/antonyms */
   (dmExact || []).forEach(item => {
     if (item.word && item.word.toLowerCase() === head.toLowerCase()) {
       (item.tags || []).forEach(t => {
@@ -651,7 +1296,7 @@ async function build(head, dd, multi, v, k) {
         const [tag, ...rest] = rawDef.split('\t');
         const posName = PT_MAP[tag] || 'meaning';
         const defText = rest.join('\t').trim();
-        if (defText) add(get(posName).defs, defText, 3);
+        if (defText) addRanked(get(posName).defs, defText, 3);
       });
     }
   });
@@ -661,11 +1306,11 @@ async function build(head, dd, multi, v, k) {
       if (!x.word || x.word.toLowerCase() === head.toLowerCase() || /\s/.test(x.word)) return;
       const tgs = (x.tags || []).map(t => PT_MAP[t]).filter(Boolean);
       const targetPos = Object.values(P).find(p => tgs.includes(p.pos)) || Object.values(P)[0] || get('meaning');
-      add(targetPos[key], x.word, maxN);
+      addRanked(targetPos[key], x.word, maxN);
     });
   };
-  placeRelated(dmSyn, 'syn', 10);
-  placeRelated((dmMl || []).slice(0, 10), 'syn', 10);
+  placeRelated(dmSyn, 'syn', 12);
+  placeRelated((dmMl || []).slice(0, 10), 'syn', 12);
   placeRelated(dmAnt, 'ant', 8);
 
   let pos = Object.values(P)
@@ -684,7 +1329,7 @@ async function build(head, dd, multi, v, k) {
     delete p.defs;
 
     if (!p.mean.length && G.t) {
-      p.mean = G.t.split(/[,;।]/).map(s => s.trim()).filter(Boolean).slice(0, 4).map(bn => ({bn, en: []}));
+      p.mean = G.t.split(/[,;।]/).map(s => s.trim()).filter(Boolean).slice(0, 5).map(bn => ({bn, en: []}));
     }
     p.bn = p.mean.slice(0, 5).map(m => m.bn).join(', ') || G.t || '';
 
@@ -710,29 +1355,34 @@ async function build(head, dd, multi, v, k) {
   const ph = dd && dd.flatMap(e => e.phonetics || []);
   const au = ph && ph.filter(x => x.audio);
   const p0 = pos[0];
+  const directBn = (directBnRes && directBnRes.t) || G.t || p0.bn || '';
   const allBengaliMeanings = [...new Set([
-    ...(G.t ? G.t.split(/[,;।]/).map(s => s.trim()) : []),
+    ...String(directBn).split(/[,;।/]+/).map(s => s.trim()),
+    ...String(G.t || '').split(/[,;।/]+/).map(s => s.trim()),
     ...pos.flatMap(p => p.mean.map(m => m.bn))
   ])].filter(Boolean);
 
-  const shortBnList = allBengaliMeanings.slice(0, 4).join(', ');
-  const shortEnList = [...new Set(pos.flatMap(p => p.mean.flatMap(m => m.en || [])))].slice(0, 4).join(', ');
-  const shortExplainEn = p0.def || (pos[1] && pos[1].def) || '';
+  const bn5 = allBengaliMeanings.slice(0, 5).join(', ');
+  const short3En = [...new Set(pos.flatMap(p => p.mean.flatMap(m => m.en || [])))].slice(0, 3).join(', ');
+  const shortExplainEn = (aiOverview && aiOverview.overview) || p0.def || (pos[1] && pos[1].def) || '';
 
   return {
     word: multi ? k : head,
     phonetic: (dd && (dd[0].phonetic || (ph.find(x => x.text) || {}).text)) || '',
     audio: au && au.length ? (au.find(x => /-us/.test(x.audio)) || au[0]).audio : '',
-    bn: allBengaliMeanings.slice(0, 3).join(', ') || G.t || p0.bn,
-    short_bn: shortBnList,
-    short_en: shortEnList,
+    direct_bn: directBn,
+    bn: bn5 || G.t || p0.bn,
+    short_bn: allBengaliMeanings.slice(0, 3).join(', '),
+    short_en: short3En,
     explain_en: shortExplainEn,
-    explain_bn: '',
+    aiOverview: aiOverview || null,
+    aiError,
+    glossBn: {},
     fam: buildTaggedForms(multi ? k : head, pos),
     pos,
     form: hasVerb && keysFor(head, k).length ? {keys: keysFor(head, k)} : null,
-    v: 6,
-    weak: !g && !dd
+    v: 18,
+    weak: !g && !dd && !aiOverview
   };
 }
 
@@ -740,24 +1390,46 @@ async function enrich(e) {
   if (e.enriched) return;
   const w = e.word;
   const ps = e.pos || [];
+  e.glossBn = e.glossBn || {};
 
-  if (!/\s/.test(w)) {
-    const st = stemWord(w);
-    const famRaw = st.length >= 3 ? await dm('sp=' + encodeURIComponent(st) + '*&max=30') : [];
-    const filteredFam = (famRaw || []).filter(x => x.word && x.word.length <= w.length + 7);
-    e.fam = buildTaggedForms(w, ps, filteredFam);
+  if (!e.aiOverview) {
+    const aiRes = await fetchGeminiOverview(w);
+    if (aiRes?.data) {
+      e.aiOverview = aiRes.data;
+      e.aiError = '';
+      persist();
+      sync(e);
+    } else if (aiRes?.error) {
+      e.aiError = aiRes.error;
+      persist();
+      sync(e);
+    }
   }
 
-  if (e.explain_en && !e.explain_bn) {
-    const t = await tr(e.explain_en);
-    if (t) e.explain_bn = t.t;
-  }
-
+  let translatedDefs = 0;
   for (const p of ps) {
+    if (translatedDefs >= 3) break;
     if (p.def && !p.defbn) {
       const t = await tr(p.def);
       if (t) p.defbn = t.t;
+      translatedDefs++;
+      persist();
+      sync(e);
     }
+    for (const m of (p.more || [])) {
+      if (translatedDefs >= 3) break;
+      p.moreBn = p.moreBn || {};
+      if (!p.moreBn[m]) {
+        const t = await tr(m);
+        if (t) p.moreBn[m] = t.t;
+        translatedDefs++;
+        persist();
+        sync(e);
+      }
+    }
+  }
+
+  for (const p of ps) {
     for (const x of p.examples || []) {
       if (!x.bn && x.en) {
         const t = await tr(x.en);
@@ -766,6 +1438,31 @@ async function enrich(e) {
     }
     persist();
     sync(e);
+  }
+
+  if (!/\s/.test(w)) {
+    const st = stemWord(w);
+    const famRaw = st.length >= 3 ? await dm('sp=' + encodeURIComponent(st) + '*&max=30') : [];
+    const filteredFam = (famRaw || []).filter(x => x.word && x.word.length <= w.length + 7);
+    e.fam = buildTaggedForms(w, ps, filteredFam);
+  }
+
+  const synTargets = rankedSynonyms(e, 12).map(x => x.word);
+  const famTargets = normalizeFam(e.fam, w, ps, e.glossBn).map(x => x.w);
+  const pillTerms = [...new Set([...synTargets, ...famTargets])].filter(t => !e.glossBn[t.toLowerCase()]);
+
+  if (pillTerms.length) {
+    const chunkSize = 4;
+    for (let i = 0; i < pillTerms.length; i += chunkSize) {
+      const batch = pillTerms.slice(i, i + chunkSize);
+      await Promise.all(batch.map(async term => {
+        const bn = await glossWordBn(term);
+        if (bn) e.glossBn[term.toLowerCase()] = bn;
+      }));
+      e.fam = normalizeFam(e.fam, w, ps, e.glossBn);
+      persist();
+      sync(e);
+    }
   }
 
   e.enriched = true;
@@ -790,17 +1487,32 @@ function show() {
   const c = cur;
   const f = c.form;
   const hl = (f && f.keys) || [];
-  const syns = uni(c, 'syn', 12);
+  const bn45 = topBengaliMeanings(c, 5).join(', ');
+  const formInfo = describeTypedForm(c);
+  const aiBlk = buildAiOverviewBlock(c);
+  const synsRanked = rankedSynonyms(c, 12);
   const ants = uni(c, 'ant', 8);
-  const famList = normalizeFam(c.fam, c.word, c.pos);
+  const famList = normalizeFam(c.fam, c.word, c.pos, c.glossBn);
+  const heroEx = mainSampleSentence(c);
+  const gloss = term => (c.glossBn && c.glossBn[String(term).toLowerCase()]) || BN_WORD_CACHE[String(term).toLowerCase()] || '';
   const keep = ($('#mys') || {}).value || '';
+
+  const SynSection = list => list && list.length
+    ? `<div class="sa"><b>Synonyms (High → Low Match)</b> <span class="mu">(${list.length})</span><div>${list.map(x => {
+      const b = gloss(x.word);
+      return `<button class="pl" data-lk="${esc(x.word)}" title="Match priority #${x.rank}"><span class="rank-num">#${x.rank}</span><span>${esc(x.word)}</span>${b ? `<span class="b pill-bn">· ${esc(b)}</span>` : ''}</button>`;
+    }).join('')}</div></div>`
+    : '';
 
   const L = (a, t) => a && a.length
     ? `<div class="sa"><b>${t}</b> <span class="mu">(${a.length})</span><div>${a.map(x => `<button class="pl" data-lk="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`
     : '';
 
   const FList = a => a && a.length
-    ? `<div class="sa"><b>All word forms & family</b> <span class="mu">(${a.length})</span><div>${a.map(x => `<button class="pl${String(c.typed).toLowerCase() === x.w.toLowerCase() ? ' cur-form' : ''}" data-lk="${esc(x.w)}"><span>${esc(x.w)}</span>${x.tag ? `<span class="pos-mini">${esc(x.tag)}</span>` : ''}</button>`).join('')}</div></div>`
+    ? `<div class="sa"><b>All word forms & family</b> <span class="mu">(${a.length})</span><div>${a.map(x => {
+      const b = x.bn || gloss(x.w);
+      return `<button class="pl${String(c.typed).toLowerCase() === x.w.toLowerCase() ? ' cur-form' : ''}" data-lk="${esc(x.w)}"><span>${esc(x.w)}</span>${x.tag ? `<span class="pos-mini">${esc(x.tag)}</span>` : ''}${b ? `<span class="b pill-bn">· ${esc(b)}</span>` : ''}</button>`;
+    }).join('')}</div></div>`
     : '';
 
   let h = `<article class="sheet">
@@ -818,36 +1530,59 @@ function show() {
     h += `<div class="fm">⚠ Limited offline data loaded. <button class="ib" data-retry="1">Retry full lookup</button></div>`;
   }
 
-  if (hl.length) {
-    h += `<div class="fm">🔎 <b>“${esc(c.typed)}”</b> is ${hl.map(k => NM[k]).join(' and ')}${String(c.typed).toLowerCase() !== String(c.word).toLowerCase() ? ` of verb <b>${esc(c.word)}</b>` : ''}</div>`;
-  } else if (c.typed && String(c.typed).toLowerCase() !== String(c.word).toLowerCase()) {
-    h += `<div class="fm">🔎 Showing base word <b>${esc(c.word)}</b> for “${esc(c.typed)}”</div>`;
-  }
-
+  /* 1. Direct Bengali meaning + 4-5 Bengali meanings right away */
   h += `<div class="row">
-      <div class="bn big">${esc(c.bn || '—')}</div>
-      <button class="ib" data-bsay="${esc(c.short_bn || c.bn)}" title="বাংলা শুনুন">🔊</button>
+      <div class="bn big">${esc(bn45 || c.bn || '—')}</div>
+      <button class="ib" data-bsay="${esc(bn45 || c.bn)}" title="বাংলা শুনুন">🔊</button>
     </div>`;
 
-  if (c.short_bn || c.short_en || c.explain_en) {
-    h += `<div class="short-box">
-      ${c.short_bn ? `<div><b>বাংলা অর্থ:</b> <span class="b">${esc(c.short_bn)}</span></div>` : ''}
-      ${c.short_en ? `<div><b>English senses:</b> ${esc(c.short_en)}</div>` : ''}
-      ${c.explain_en ? `<div style="margin-top:4px"><b>Explanation:</b> ${esc(c.explain_en)}${c.explain_bn ? `<br><span class="b mu">${esc(c.explain_bn)}</span>` : ''}</div>` : ''}
+  /* 2. Form info right after the Bengali meaning */
+  if (formInfo) {
+    h += `<div class="fm">🔎 <b>Form:</b> ${esc(formInfo)}</div>`;
+  }
+
+  /* 3. AI Overview (English only, matching your AI Overview sample) */
+  if (aiBlk.overview || aiBlk.meanings.length) {
+    h += `<div class="exp-box">
+      <div class="exp-head"><span class="exp-k">✦ AI Overview</span> · <b>${esc(aiBlk.word)}</b></div>
+      ${aiBlk.overview ? `<div class="exp-summary">${esc(aiBlk.overview)}</div>` : ''}
+      ${aiBlk.meanings.length ? `
+        <div class="exp-sub-lbl">Meanings</div>
+        <ul class="exp-senses">
+          ${aiBlk.meanings.map(m => `<li>${m.label ? `<b>${esc(m.label)}:</b> ` : ''}${esc(m.definition)}</li>`).join('')}
+        </ul>` : ''}
+      ${aiBlk.note ? `<div class="exp-note">${esc(aiBlk.note)}</div>` : ''}
     </div>`;
   }
 
-  h += L(syns, 'Synonyms');
+  /* 4. 1 Good Sample Sentence right after main word meaning */
+  if (heroEx) {
+    h += `<div class="hero-ex">
+      <div class="hero-ex-lbl">Sample Sentence</div>
+      <div class="ex" style="margin:0;padding:0;background:none;border:0">
+        <button class="ib" data-say="${esc(heroEx.en)}" title="Listen">🔊</button>
+        <div>
+          <div>${esc(heroEx.en)}</div>
+          <div class="b mu">${heroEx.bn ? esc(heroEx.bn) : 'Translating…'}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  h += SynSection(synsRanked);
   h += L(ants, 'Antonyms');
   h += FList(famList);
 
   (c.pos || []).forEach(p => {
     const F = fmOf(p, c.word);
     h += `<section class="ps">
-      <div class="ph"><span class="tag">${esc(p.pos)} (${esc(toShortPos(p.pos))})</span></div>
+      <div class="ph"><span class="tag">${esc(p.pos)} · ${esc(toShortPos(p.pos))}</span></div>
       <div>${mn(p)}</div>
       ${p.def ? `<p class="mu">${esc(p.def)}${p.defbn ? `<br><span class="b">${esc(p.defbn)}</span>` : ''}</p>` : ''}
-      ${(p.more && p.more.length) ? `<ul class="def-list mu">${p.more.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
+      ${(p.more && p.more.length) ? `<ul class="def-list mu">${p.more.map(d => {
+        const mb = (p.moreBn && p.moreBn[d]) || '';
+        return `<li>${esc(d)}${mb ? `<br><span class="b">${esc(mb)}</span>` : ''}</li>`;
+      }).join('')}</ul>` : ''}
       ${F.length ? `<div class="vfw"><table class="vf">
         <tr>${F.map(x => `<th>${x[0]}</th>`).join('')}</tr>
         <tr>${F.map(x => `<td${hl.includes(x[2]) ? ' class="hl"' : ''}>${esc(x[1])}</td>`).join('')}</tr>
@@ -864,8 +1599,8 @@ function show() {
   });
 
   h += `<section class="ps">
-    <div class="ph"><b>✍ My sentences</b><span class="mu">IELTS practice: use “${esc(c.word)}” or any of its forms</span></div>
-    <textarea id="mys" rows="2" placeholder="Write your own sentence (try IELTS topics: education, environment, technology, health)…"></textarea>
+    <div class="ph"><b>✍ IELTS Sentence Practice</b><span class="mu">Use “${esc(c.word)}” or any form</span></div>
+    <textarea id="mys" rows="2" placeholder="Write an academic sentence (e.g. Task 2 topic: environment, education, technology)…"></textarea>
     <button class="go" data-my="1">Save sentence</button>
     ${(c.my || []).map((m, i) => `
       <div class="ex">
@@ -910,7 +1645,7 @@ function touch(e, k, w) {
   show();
   recent();
   count();
-  (e.v >= 6 && !e.weak ? Promise.resolve() : refresh(e)).then(() => enrich(e));
+  (e.v >= 18 && !e.weak && e.enriched ? Promise.resolve() : refresh(e)).then(() => enrich(e));
 }
 
 function adopt(r, k, w) {
@@ -932,7 +1667,18 @@ async function refresh(e) {
     const dd = m ? null : await dict(k);
     const r = await build(k, dd, m, isV(dd), k);
     if (r) {
-      const keep = {id: e.id, status: e.status, looks: e.looks, revs: e.revs, seen: e.seen, my: e.my, last: e.last};
+      const keep = {
+        id: e.id,
+        status: e.status,
+        looks: e.looks,
+        revs: e.revs,
+        seen: e.seen,
+        my: e.my,
+        last: e.last,
+        glossBn: e.glossBn || {},
+        aiOverview: r.aiOverview || e.aiOverview || null,
+        aiError: r.aiError || ''
+      };
       Object.assign(e, r, keep);
       e.enriched = false;
       delete e.form;
@@ -980,7 +1726,7 @@ function stats() {
   const m = c('mastered'), l = c('learning');
   $('#stats').innerHTML = n
     ? `<div class="card">
-        <div class="row"><b>${n} words</b><span class="sp"></span><span class="mu">✅ ${m} mastered · 📖 ${l} learning · 🆕 ${n - m - l} new</span></div>
+        <div class="row"><b>${n} IELTS words</b><span class="sp"></span><span class="mu">✅ ${m} mastered · 📖 ${l} learning · 🆕 ${n - m - l} new</span></div>
         <div class="bar"><i style="width:${m/n*100}%;background:var(--ok)"></i><i style="width:${l/n*100}%;background:var(--wn)"></i></div>
       </div>`
     : '';
@@ -998,7 +1744,7 @@ function list() {
   const sortBy = $('#srt').value;
   let l = words.filter(w =>
     (filt === 'all' || w.status === filt) &&
-    (!f || (w.word + ' ' + w.bn + ' ' + (w.short_bn || '') + ' ' + (w.short_en || '')).toLowerCase().includes(f))
+    (!f || (w.word + ' ' + w.bn + ' ' + (w.short_bn || '') + ' ' + (w.short_en || '') + ' ' + uni(w, 'syn', 10).join(' ')).toLowerCase().includes(f))
   );
 
   if (sortBy === 'alpha') l.sort((a, b) => a.word.localeCompare(b.word));
@@ -1009,24 +1755,37 @@ function list() {
   pg = Math.min(pg, pages);
 
   $('#wl').innerHTML = l.length
-    ? l.slice((pg - 1) * PER, pg * PER).map(w => `
-      <div class="card${w.status === 'mastered' ? ' done' : ''}">
-        <div class="row">
-          <button class="lk" data-r="${w.id}" title="Open full details">${esc(w.word)}</button>
-          <button class="ib" data-say="${esc(w.word)}" data-au="${esc(w.audio || '')}">🔊</button>
-          <span class="b ac">${esc(w.bn)}</span>
+    ? l.slice((pg - 1) * PER, pg * PER).map(w => {
+      const bn34 = topBengaliMeanings(w, 4).join(' · ');
+      const topSyns = rankedSynonyms(w, 5).map(s => s.word);
+      const shortPosList = [...new Set((w.pos || []).map(p => toShortPos(p.pos)).filter(Boolean))];
+
+      return `<div class="card hist-card${w.status === 'mastered' ? ' done' : ''}">
+        <div class="hist-top">
+          <button class="lk" data-r="${w.id}" title="Open full word sheet">${esc(w.word)}</button>
+          ${w.phonetic ? `<span class="mu">${esc(w.phonetic)}</span>` : ''}
+          ${shortPosList.map(t => `<span class="tag">${esc(t)}</span>`).join('')}
+          <button class="ib" data-say="${esc(w.word)}" data-au="${esc(w.audio || '')}" title="Pronounce">🔊</button>
           <span class="sp"></span>
-          <button class="st" data-c="${w.id}" data-s="${w.status}" title="Tap to change status">${w.status}</button>
+          <button class="st" data-c="${w.id}" data-s="${w.status}" title="Tap to change mastery">${esc(w.status)}</button>
           <button class="ib" data-d="${w.id}" title="Delete">🗑</button>
         </div>
-        <div class="mu" style="margin-top:4px">
-          ${(w.pos || []).map(p => `<span class="tag">${esc(toShortPos(p.pos))}</span>`).join(' ')}
-          ${esc(w.short_en || w.explain_en || '')}
-          ${w.short_bn ? ` · <span class="b">${esc(w.short_bn)}</span>` : ''}
-          · ${w.looks}× · ${ago(w.last)}
+
+        <div class="b hist-bn-main">${esc(bn34 || '—')}</div>
+
+        ${topSyns.length ? `
+          <div class="hist-syn">
+            <span class="hist-syn-lbl">Top synonyms</span>
+            ${topSyns.map(s => `<button class="pl" style="padding:2px 9px;font-size:.82rem" data-lk="${esc(s)}">${esc(s)}</button>`).join('')}
+          </div>` : ''}
+
+        <div class="hist-meta">
+          ${w.short_en ? `<span>${esc(w.short_en)}</span> · ` : ''}
+          <span>${w.looks}×</span> · <span>${ago(w.last)}</span>
         </div>
-      </div>`).join('')
-    : '<p class="mu">Nothing here yet. Every word you translate is saved automatically.</p>';
+      </div>`;
+    }).join('')
+    : '<p class="mu">Nothing here yet. Every word you look up is saved automatically.</p>';
 
   const nums = [];
   for (let i = 1; i <= pages; i++) {
@@ -1048,12 +1807,13 @@ function card() {
     $('#fc').innerHTML = '';
     return;
   }
+  const bn34 = topBengaliMeanings(w, 4).join(' · ');
   $('#fc').innerHTML = `
     <div class="sheet fc" id="fcc" tabindex="0">
       ${flip
-        ? `<div class="bn big">${esc(w.short_bn || w.bn)}</div>
+        ? `<div class="bn big">${esc(bn34 || w.bn)}</div>
            <div>${esc(w.short_en || w.explain_en || '')}</div>
-           ${w.explain_bn ? `<div class="b mu" style="margin-top:4px">${esc(w.explain_bn)}</div>` : ''}`
+           ${rankedSynonyms(w, 4).length ? `<div class="mu" style="margin-top:6px">Synonyms: ${rankedSynonyms(w, 4).map(s => esc(s.word)).join(', ')}</div>` : ''}`
         : `<h2>${esc(w.word)}</h2>
            <div class="mu">${esc(w.phonetic)} — tap or press Space to reveal</div>`}
     </div>
@@ -1090,7 +1850,7 @@ function card() {
 function study() {
   const pool = filt === 'all' ? words.filter(w => w.status !== 'mastered') : words.filter(w => w.status === filt);
   q = (pool.length ? pool : words).slice().sort(() => Math.random() - 0.5);
-  if (!q.length) return toast('Translate a word first');
+  if (!q.length) return toast('Look up a word first');
   qi = 0;
   flip = false;
   card();
@@ -1107,12 +1867,12 @@ function saveBlob(n, b) {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
-/* Concise, high-retention row structure used across Excel, Word & PDF */
 const studyRow = w => {
-  const posTags = (w.pos || []).map(p => toShortPos(p.pos)).filter(Boolean).join(', ');
-  const meanings = [w.short_bn || w.bn, w.short_en].filter(Boolean).join(' — ');
-  const synonyms = uni(w, 'syn', 7).join(', ');
-  const taggedForms = normalizeFam(w.fam, w.word, w.pos)
+  const posTags = [...new Set((w.pos || []).map(p => toShortPos(p.pos)).filter(Boolean))].join(', ');
+  const bn4 = topBengaliMeanings(w, 4).join(', ');
+  const meanings = [bn4, w.short_en].filter(Boolean).join(' — ');
+  const synonyms = rankedSynonyms(w, 7).map(s => s.word).join(', ');
+  const taggedForms = normalizeFam(w.fam, w.word, w.pos, w.glossBn)
     .slice(0, 8)
     .map(f => f.tag ? `${f.w} (${f.tag})` : f.w)
     .join(', ');
@@ -1122,7 +1882,7 @@ const studyRow = w => {
     .join(' | ');
   const formsCol = [verbForms, taggedForms].filter(Boolean).join('\n');
 
-  const firstEx = (w.pos || []).flatMap(p => p.examples || [])[0];
+  const firstEx = mainSampleSentence(w);
   const myEx = (w.my || [])[0];
   const sentences = [
     firstEx ? `• ${firstEx.en}${firstEx.bn ? ' (' + firstEx.bn + ')' : ''}` : '',
@@ -1134,7 +1894,7 @@ const studyRow = w => {
     'POS': posTags,
     'Meaning': meanings,
     'Synonyms': synonyms,
-    'Forms (v, n, adj, adv)': formsCol,
+    'Forms (n, v, adj, adv)': formsCol,
     'Sample Sentence': sentences
   };
 };
@@ -1146,8 +1906,8 @@ function xl() {
   const ws = XLSX.utils.json_to_sheet(sorted.map(studyRow));
   ws['!cols'] = [16, 10, 32, 28, 34, 52].map(w => ({wch: w}));
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Study Words');
-  saveBlob('shobdo-study-words.xlsx', new Blob([XLSX.write(wb, {bookType: 'xlsx', type: 'array'})]));
+  XLSX.utils.book_append_sheet(wb, ws, 'IELTS Words');
+  saveBlob('shobdo-ielts-words.xlsx', new Blob([XLSX.write(wb, {bookType: 'xlsx', type: 'array'})]));
 }
 
 async function wd() {
@@ -1162,7 +1922,7 @@ async function wd() {
   const colWidths = [1500, 900, 2900, 2500, 2900, 4400];
 
   const cell = (t, hdr, idx) =>
-    `<w:tc><w:tcPr><w:tcW w:w="${colWidths[idx]}" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="${hdr ? 'D6304A' : 'FFFFFF'}"/></w:tcPr><w:p><w:pPr><w:spacing w:before="40" w:after="40"/></w:pPr>${run(t, hdr || idx === 0, hdr ? 'FFFFFF' : '')}</w:p></w:tc>`;
+    `<w:tc><w:tcPr><w:tcW w:w="${colWidths[idx]}" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="${hdr ? '0F766E' : 'FFFFFF'}"/></w:tcPr><w:p><w:pPr><w:spacing w:before="40" w:after="40"/></w:pPr>${run(t, hdr || idx === 0, hdr ? 'FFFFFF' : '')}</w:p></w:tc>`;
 
   const bd = ['top','left','bottom','right','insideH','insideV']
     .map(s => `<w:${s} w:val="single" w:sz="4" w:space="0" w:color="CCCCCC"/>`).join('');
@@ -1173,13 +1933,13 @@ async function wd() {
     ${[keys, ...sorted.map(r => keys.map(k => r[k]))].map((r, rIdx) => `<w:tr>${r.map((c, cIdx) => cell(c, rIdx === 0, cIdx)).join('')}</w:tr>`).join('')}
   </w:tbl>`;
 
-  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p>${run('Shobdo – Study Vocabulary (' + words.length + ' words) · ' + new Date().toLocaleDateString(), true, 'D6304A')}</w:p>${tbl}<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720"/></w:sectPr></w:body></w:document>`;
+  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p>${run('Shobdo – IELTS Study Vocabulary (' + words.length + ' words) · ' + new Date().toLocaleDateString(), true, '0F766E')}</w:p>${tbl}<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720"/></w:sectPr></w:body></w:document>`;
 
   const z = new JSZip();
   z.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
   z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
   z.file('word/document.xml', doc);
-  saveBlob('shobdo-study-words.docx', await z.generateAsync({type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));
+  saveBlob('shobdo-ielts-words.docx', await z.generateAsync({type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));
 }
 
 function pdf() {
@@ -1188,16 +1948,16 @@ function pdf() {
   const keys = Object.keys(sorted[0]);
 
   const PCSS = `
-    body{margin:0;background:#fff;color:#111;font:12px/1.45 Arial,"Noto Serif Bengali","Nirmala UI",sans-serif}
-    h1{font-size:18px;margin:0 0 2px;color:#d6304a}
+    body{margin:0;background:#fff;color:#111;font:12px/1.45 "Plus Jakarta Sans",Arial,"Noto Serif Bengali","Nirmala UI",sans-serif}
+    h1{font-size:18px;margin:0 0 2px;color:#0f766e}
     .sub{color:#555;margin:0 0 12px;font-size:11px}
     table{width:100%;border-collapse:collapse;table-layout:fixed}
     th,td{border:1px solid #ccc;padding:6px 7px;text-align:left;vertical-align:top;word-wrap:break-word;white-space:pre-line}
-    th{background:#d6304a;color:#fff;font-size:11px;font-weight:700}
+    th{background:#0f766e;color:#fff;font-size:11px;font-weight:700}
     tr{break-inside:avoid}
-    tr:nth-child(even) td{background:#fafafa}
+    tr:nth-child(even) td{background:#f7faf9}
     td:first-child{font-weight:700;font-size:13px}
-    td:nth-child(2){color:#d6304a;font-weight:700;text-align:center}
+    td:nth-child(2){color:#b45309;font-weight:700;text-align:center}
   `;
 
   const tableHTML = `<table>
@@ -1224,7 +1984,7 @@ function pdf() {
     setTimeout(() => f.remove(), 60000);
   };
   d.open();
-  d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Shobdo – Study Words</title><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@500;700&display=swap" rel="stylesheet"><style>@page{size:A4 landscape;margin:10mm}${PCSS}</style></head><body><h1>Shobdo – Study Vocabulary</h1><div class="sub">${words.length} words · ${new Date().toLocaleDateString()}</div>${tableHTML}</body></html>`);
+  d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Shobdo – IELTS Words</title><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@500;700&display=swap" rel="stylesheet"><style>@page{size:A4 landscape;margin:10mm}${PCSS}</style></head><body><h1>Shobdo – IELTS Study Vocabulary</h1><div class="sub">${words.length} words · ${new Date().toLocaleDateString()}</div>${tableHTML}</body></html>`);
   d.close();
   fw.onload = () => Promise.race([d.fonts.ready, new Promise(r => setTimeout(r, 2000))]).then(() => setTimeout(run, 200));
   setTimeout(run, 3500);
@@ -1273,6 +2033,8 @@ document.addEventListener('click', e => {
       toast('Retrying full lookup…');
       entry.v = 0;
       entry.enriched = false;
+      entry.aiOverview = null;
+      entry.aiError = '';
       refresh(entry).then(() => enrich(entry));
     }
   }
@@ -1318,6 +2080,26 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') { qi = (qi + 1) % q.length; flip = false; card(); }
   else if (e.key === 'ArrowLeft') { qi = (qi - 1 + q.length) % q.length; flip = false; card(); }
 });
+
+$('#keyBtn').onclick = () => {
+  const current = getGeminiKey();
+  const next = prompt(
+    'Gemini API key (leave blank to use the built-in key):',
+    current
+  );
+  if (next === null) return;
+  setGeminiKey(next);
+  toast('Gemini API key updated');
+  if (cur) {
+    const entry = words.find(x => x.id === cur.id);
+    if (entry) {
+      entry.aiOverview = null;
+      entry.aiError = '';
+      entry.enriched = false;
+      enrich(entry);
+    }
+  }
+};
 
 $('#go').onclick = () => { clearTimeout(timer); lookup(); };
 $('#clr').onclick = () => {
