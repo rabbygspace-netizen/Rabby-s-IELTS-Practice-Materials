@@ -1,13 +1,15 @@
-<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shobdo – English to Bengali dictionary</title><meta name="theme-color" content="#0c1512">
+<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shobdo – English to Bengali dictionary</title><meta name="theme-color" content="#0c1512">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Noto+Serif+Bengali:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#0c1512;--sf:#13211b;--ln:#26392f;--tx:#e9f2ed;--mu:#8ea699;--ac:#ff5a6e;--ok:#4fd6a0;--wn:#ffb84d;--on:#0c1512}
-:root[data-theme=light]{--bg:#e9f1ed;--sf:#fff;--ln:#cfdcd5;--tx:#10231b;--mu:#58705f;--ac:#d6304a;--ok:#16895c;--wn:#b8741a;--on:#fff}
+:root{--bg:#f4f7fb;--sf:#ffffff;--ln:#dce5ef;--tx:#172b4d;--mu:#64748b;--ac:#2563eb;--ok:#0f9f79;--wn:#d97706;--on:#ffffff}
+:root[data-theme=light]{--bg:#f4f7fb;--sf:#ffffff;--ln:#dce5ef;--tx:#172b4d;--mu:#64748b;--ac:#2563eb;--ok:#0f9f79;--wn:#d97706;--on:#ffffff}
+:root[data-theme=dark]{--bg:#101827;--sf:#182438;--ln:#2b3b53;--tx:#e6edf7;--mu:#9aabc2;--ac:#60a5fa;--ok:#34d399;--wn:#fbbf24;--on:#102039}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
-body:before{content:"";position:fixed;right:-140px;top:-140px;width:380px;height:380px;border-radius:50%;background:var(--ac);opacity:.13;pointer-events:none}
-.bn,.b{font-family:"Noto Serif Bengali","Nirmala UI","Kohinoor Bangla",serif}.wrap{position:relative;max-width:820px;margin:0 auto;padding:18px 16px 60px}
+body:before{content:"";position:fixed;right:-140px;top:-140px;width:380px;height:380px;border-radius:50%;background:#38bdf8;opacity:.10;pointer-events:none}
+.bn,.b{font-family:"Noto Serif Bengali","Nirmala UI","Kohinoor Bangla",serif}.wrap{position:relative;max-width:1120px;margin:0 auto;padding:18px 16px 60px}
 header{display:flex;align-items:center;gap:10px;margin-bottom:22px;flex-wrap:wrap}.logo{display:flex;align-items:baseline;gap:10px;flex:1}.logo .bn{font-size:2.1rem;color:var(--ac);font-weight:700}.logo b{font-size:1.25rem;font-weight:800}.logo small{color:var(--mu)}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:1px solid var(--ln);border-radius:10px;padding:8px 14px}button:hover{border-color:var(--mu)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
@@ -15,7 +17,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 .go,.on-btn{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:600}
 .tabs{display:flex;gap:22px;margin:18px 0 14px;border-bottom:1px solid var(--ln)}.tabs button{border:0;border-radius:0;padding:8px 2px;color:var(--mu);border-bottom:3px solid transparent;margin-bottom:-1px}.tabs button.on{color:var(--tx);border-color:var(--ac);font-weight:600}.tabs i{font-style:normal;background:var(--ln);border-radius:20px;padding:0 8px;font-size:.8rem}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.chip{border-radius:20px;padding:3px 13px;font-size:.9rem}.chip.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
-.sheet{background:var(--sf);border:1px solid var(--ln);border-radius:22px;padding:22px}.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.top h2{margin:0;font-size:clamp(2rem,8vw,3rem);line-height:1.05;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
+.sheet{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:24px;box-shadow:0 8px 28px #172b4d0a}
+button{border-radius:11px;transition:.15s ease}button:hover{transform:translateY(-1px);box-shadow:0 3px 12px #172b4d12}
+.sb{border:1px solid var(--ln);border-bottom:1px solid var(--ln);border-radius:16px;background:var(--sf);padding:10px 12px;box-shadow:0 8px 24px #172b4d0a}
+.sb input{padding:8px 4px}
+.tabs{gap:26px}
+.tools input{background:var(--sf)}
+header{margin-bottom:26px}
+.home{padding:7px 12px}.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.top h2{margin:0;font-size:clamp(2rem,8vw,3rem);line-height:1.05;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
 .acts{display:flex;gap:6px;align-items:flex-start}.ib{padding:4px 10px;font-size:.88rem}.mu{color:var(--mu);font-size:.93rem}.ac{color:var(--ac)}
 .big{font-size:clamp(2rem,8vw,3rem);font-weight:700;color:var(--ac);line-height:1.35;margin:10px 0 2px;animation:rv .5s ease-out}@keyframes rv{from{opacity:0;filter:blur(8px);transform:translateY(6px)}}
 @media(prefers-reduced-motion:reduce){.big{animation:none}}
@@ -39,7 +48,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-off
 <div class="sb"><input id="q" placeholder="Type a word: went, running, beautiful" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="English word"><button class="go" id="go">Translate</button></div>
 <nav class="tabs"><button id="t1" class="on">Translate</button><button id="t2">History <i id="cnt">0</i></button></nav>
 <section id="p1"><div id="recent" class="chips"></div><div id="out"><p class="mu">Type any English word, in any form. You get the Bengali meaning, audio, examples and the exact verb form (V1, V2, V3, V-ing). Every word is saved to History automatically.</p></div></section>
-<section id="p2" hidden><div class="tools"><input id="wf" placeholder="Search history" aria-label="Search history"><button id="st" class="on-btn">Study</button><button id="xl">Excel</button><button id="wd">Word</button></div><div id="stats"></div><div id="flt" class="chips"></div><div id="fc"></div><div id="wl"></div></section>
+<section id="p2" hidden><div class="tools"><input id="wf" placeholder="Search your saved words" aria-label="Search history"><button id="st" class="on-btn">Study</button><button id="xl">Excel</button><button id="wd">Word</button></div><div id="stats"></div><div id="flt" class="chips"></div><div id="fc"></div><div id="wl"></div>
+<section class="sheet" style="margin-top:28px"><div class="top"><div><h2 style="font-size:1.35rem">Community word history</h2><p class="mu">Words searched by everyone using this dictionary. Shared entries contain the word and learning data, not names or personal identifiers.</p></div><button id="refreshCloud" class="ib">Refresh</button></div><div class="mu" id="cloudStatus">Cloud database is not connected yet.</div><div id="cloudList"></div><div class="tools" style="margin-top:12px"><button id="cloudExcel">Export shared words to Excel</button><button id="cloudWord">Export shared words to Word</button></div></section></section>
 </div><div id="toast"></div>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -52,19 +62,43 @@ function forms(b){const y=/[^aeiou]y$/.test(b),cv=DB.test(b)||/^[^aeiou]*[aeiou]
  const ing=/ie$/.test(b)?b.slice(0,-2)+'ying':/[^eyo]e$/.test(b)&&b.length>2?b.slice(0,-1)+'ing':cv?b+b.slice(-1)+'ing':b+'ing';
  return[b,ed[0],ed[1]||ed[0],ing,SP[b]||(/(s|x|z|ch|sh|o)$/.test(b)?b+'es':y?b.slice(0,-1)+'ies':b+'s')]}
 const keysFor=(b,w)=>{const f=forms(b);return KS.filter((k,i)=>f[i].split('/').includes(w))};
+function detectCurrentForm(w,pos,base){
+ const types=(pos||[]).map(x=>x.pos);
+ if(types.includes('verb')){
+  const matched=base?keysFor(base,w):[];if(matched.length)return matched.map(k=>NM[k]).join(' / ');
+  if(/ing$/.test(w))return 'V-ing · present participle / gerund';
+  if(/ed$/.test(w)||/ied$/.test(w))return 'V2 or V3 · past form (context decides)';
+  if(/s$/.test(w)&&!/(ss)$/.test(w))return 'V-s · third-person singular';
+  return 'V1 · base form';
+ }
+ if(types.includes('noun')&&(['children','men','women','people','mice','geese','teeth','feet','oxen'].includes(w)||/(ies|ves|ses|xes|zes|ches|shes|s)$/.test(w)&&!/(ss)$/.test(w)))return 'Plural noun';
+ if(types.includes('adjective')&&(['better','worse','farther','further','less','more'].includes(w)))return 'Comparative adjective';
+ if(types.includes('adjective')&&/(est|er)$/.test(w))return /est$/.test(w)?'Superlative adjective':'Comparative adjective';
+ if(types.includes('adverb')&&/ly$/.test(w))return 'Adverb';
+ if(types.includes('adjective'))return 'Adjective · base form';
+ if(types.includes('noun'))return 'Noun · base form or uninflected form';
+ if(types.includes('adverb'))return 'Adverb · base form';
+ return types[0]||'Dictionary form';
+}
 function lemmas(w){const c=[],add=b=>b&&b.length>1&&!c.includes(b)&&c.push(b),u=s=>s.length>2&&s.slice(-1)==s.slice(-2,-1)?s.slice(0,-1):null;
  (RV[w]||[]).forEach(add);
  if(/ing$/.test(w)){const s=w.slice(0,-3);add(s);add(s+'e');add(u(s));if(/ying$/.test(w))add(w.slice(0,-4)+'ie')}
  if(/ied$/.test(w))add(w.slice(0,-3)+'y');else if(/ed$/.test(w)){const s=w.slice(0,-2);add(s);add(s+'e');add(u(s))}
  if(/ies$/.test(w))add(w.slice(0,-3)+'y');else if(/es$/.test(w)){add(w.slice(0,-2));add(w.slice(0,-1))}else if(/s$/.test(w))add(w.slice(0,-1));
  add(w);return c.filter(b=>keysFor(b,w).length)}
+// Add your Supabase project URL and anon key here after creating the database.
+const SUPABASE_URL='YOUR_SUPABASE_PROJECT_URL';
+const SUPABASE_ANON_KEY='YOUR_SUPABASE_ANON_KEY';
+const cloudReady=()=>window.supabase&&SUPABASE_URL.startsWith('https://')&&!SUPABASE_URL.includes('YOUR_')&&!SUPABASE_ANON_KEY.includes('YOUR_');
+const cloud=cloudReady()?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+let sharedWords=[];
 let words=[],cur=null,q=[],qi=0,flip=false,filt='all',timer=null,rid=0;
 try{words=JSON.parse(localStorage.getItem('bnwords')||'[]')}catch(e){}
 words.forEach(w=>{if(!w.status)w.status=w.learned?'mastered':'new';w.looks=w.looks||1;w.last=w.last||w.id||Date.now();w.revs=w.revs||0;w.seen=w.seen||{}});
 const persist=()=>{try{localStorage.setItem('bnwords',JSON.stringify(words))}catch(e){}};
-try{document.documentElement.dataset.theme=localStorage.getItem('shobdo-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){}
+try{document.documentElement.dataset.theme=localStorage.getItem('shobdo-theme')||'light'}catch(e){}
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',2600)}
-function say(t,l){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=l||'en-US';u.rate=.85;const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(u.lang.slice(0,2)));if(v)u.voice=v;else if(l)toast('No Bengali voice found on this device');speechSynthesis.speak(u)}catch(e){toast('Audio is not supported in this browser')}}
+function say(t,l){try{if(l&&l.toLowerCase().startsWith('bn')){const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=bn&q='+encodeURIComponent(t));a.play().catch(()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='bn-BD';speechSynthesis.speak(u)});return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=l||'en-US';u.rate=.85;const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(u.lang.slice(0,2)));if(v)u.voice=v;else if(l)toast('No Bengali voice found on this device');speechSynthesis.speak(u)}catch(e){toast('Audio is not supported in this browser')}}
 const out=h=>$('#out').innerHTML=h,DC={};
 const dict=w=>DC[w]||(DC[w]=fetch('https://api.dictionaryapi.dev/v2/entries/en/'+encodeURIComponent(w)).then(r=>r.ok?r.json():null).catch(()=>null)),isV=d=>d&&d.some(e=>e.meanings.some(m=>m.partOfSpeech=='verb'));
 async function tr(t){try{const d=await(await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=bn&dt=t&dt=bd&q='+encodeURIComponent(t))).json();return{t:d[0].map(x=>x[0]).join(''),d:d[1]||[]}}catch(e){try{return{t:(await(await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(t)+'&langpair=en|bn')).json()).responseData.translatedText,d:[]}}catch(e2){return null}}}
@@ -79,19 +113,39 @@ async function lookup(){const w=$('#q').value.trim();if(!w)return;const id=++rid
   (dd||[]).forEach(e=>e.meanings.forEach(m=>{const p=mp[m.partOfSpeech]=mp[m.partOfSpeech]||{pos:m.partOfSpeech,def:m.definitions[0].definition,examples:[],syn:[]};m.definitions.forEach(x=>{if(x.example&&p.examples.length<2&&!p.examples.some(y=>y.en==x.example))p.examples.push({en:x.example,bn:''})});(m.synonyms||[]).forEach(s=>p.syn.length<4&&!p.syn.includes(s)&&p.syn.push(s))}));
   let pos=Object.values(mp).slice(0,4).map(p=>({pos:p.pos,bn:bd[p.pos]||t.t,def:p.def,examples:p.examples,syn:p.syn,...(p.pos=='verb'?{forms:Object.fromEntries(KS.map((k,i)=>[k,forms(head)[i]]))}:{})}));
   if(!pos.length)pos=t.d.slice(0,4).map(x=>({pos:x[0],bn:x[1].slice(0,4).join(', '),def:'',examples:[],syn:[]}));
-  const ph=dd&&dd.flatMap(e=>e.phonetics||[]),au=ph&&ph.filter(x=>x.audio),r={word:multi?w:head,phonetic:(dd&&(dd[0].phonetic||(ph.find(x=>x.text)||{}).text))||'',audio:au&&au.length?(au.find(x=>/-us/.test(x.audio))||au[0]).audio:'',bn:t.t,short_en:((pos[0]&&pos[0].def)||'').split(/[;.]/)[0].slice(0,90),short_bn:((pos[0]&&pos[0].bn)||t.t).split(', ').slice(0,2).join(', '),pos,form:v?{keys:keysFor(head,k)}:null};
+  const ph=dd&&dd.flatMap(e=>e.phonetics||[]),au=ph&&ph.filter(x=>x.audio),r={word:multi?w:head,phonetic:(dd&&(dd[0].phonetic||(ph.find(x=>x.text)||{}).text))||'',audio:au&&au.length?(au.find(x=>/-us/.test(x.audio))||au[0]).audio:'',bn:t.t,short_en:((pos[0]&&pos[0].def)||'').split(/[;.]/)[0].slice(0,90),short_bn:((pos[0]&&pos[0].bn)||t.t).split(', ').slice(0,2).join(', '),pos,form:v?{keys:keysFor(head,k)}:null,currentForm:detectCurrentForm(k,pos,head)};
   adopt(r,k,w)}catch(e){if(id==rid)out('<p class="mu">Lookup failed. Check your internet connection and try again.</p>')}}
 function show(){const c=cur,f=c.form,hl=(f&&f.keys)||[],sy=[...new Set((c.pos||[]).flatMap(p=>p.syn||[]))].slice(0,8);
  let h=`<article class="sheet"><div class="top"><div><h2>${esc(c.word)}</h2><div class="mu">${esc(c.phonetic)}</div></div><div class="acts"><button class="ib" data-say="${esc(c.word)}" data-au="${esc(c.audio||'')}">🔊 English</button><button class="ib" data-bsay="${esc(c.bn)}">🔊 বাংলা</button></div></div><div class="bn big">${esc(c.bn)}</div><p class="sm">${esc(c.short_en)}${c.short_en&&c.short_bn?' — ':''}<span class="b">${esc(c.short_bn)}</span></p><div class="seg" role="group" aria-label="Mastery">${['new','learning','mastered'].map(s=>`<button data-st="${s}" class="${c.status==s?'on '+s:''}">${s}</button>`).join('')}</div>`;
- if(hl.length)h+=`<div class="fm"><b>“${esc(c.typed)}”</b> is ${hl.map(k=>NM[k]).join(' and ')}${String(c.typed).toLowerCase()!=String(c.word).toLowerCase()?` of <b>${esc(c.word)}</b>`:''}</div>`;
+ if(c.currentForm||hl.length)h+=`<div class="fm"><b>Current form:</b> ${esc(c.currentForm||hl.map(k=>NM[k]).join(' and '))}${String(c.typed).toLowerCase()!=String(c.word).toLowerCase()?` · from <b>${esc(c.word)}</b>`:''}</div>`;
  (c.pos||[]).forEach(p=>{h+=`<section class="ps"><div class="ph"><span class="tag">${esc(p.pos)}</span><span class="b ac">${esc(p.bn)}</span></div>${p.def?`<p class="mu">${esc(p.def)}</p>`:''}`;
   if(p.forms)h+='<div class="vf">'+KS.map(k=>`<div class="${hl.includes(k)?'hl':''}"><small>${LB[k]}</small><b>${esc(p.forms[k])}</b></div>`).join('')+'</div>';
   (p.examples||[]).forEach(e=>h+=`<div class="ex"><button class="ib" data-say="${esc(e.en)}">🔊</button><div>${esc(e.en)}<div class="b mu">${e.bn?esc(e.bn):'…'}</div></div></div>`);h+='</section>'});
  if(sy.length)h+=`<p class="mu" style="margin:16px 0 0">Similar words: ${sy.map(esc).join(', ')}</p>`;
  out(h+'</article>')}
+async function cloudSave(e){
+ if(!cloud)return;
+ try{
+  const payload={word:e.word,phonetic:e.phonetic||'',audio:e.audio||'',bn:e.bn||'',short_en:e.short_en||'',short_bn:e.short_bn||'',pos:e.pos||[],form:e.form||null};
+  const {error}=await cloud.rpc('record_shobdo_word',{payload});
+  if(error)throw error;
+  $('#cloudStatus').textContent='Connected · your lookup has been added to the shared word history.';
+ }catch(err){$('#cloudStatus').textContent='Cloud save failed. Check the Supabase setup and table permissions.'}
+}
+async function cloudLoad(){
+ if(!cloud){$('#cloudStatus').textContent='Cloud database is not connected. Add your Supabase URL and anon key in translator/index.html, then run supabase-setup.sql in Supabase SQL Editor.';$('#cloudList').innerHTML='';return}
+ $('#cloudStatus').textContent='Loading shared word history…';
+ try{
+  const {data,error}=await cloud.from('shobdo_words').select('word,data,lookup_count,last_seen').order('last_seen',{ascending:false}).limit(200);
+  if(error)throw error;
+  sharedWords=(data||[]).map(x=>({...x.data,word:x.word,lookup_count:x.lookup_count,last_seen:x.last_seen,last:Date.parse(x.last_seen),looks:x.lookup_count,status:'community'}));
+  $('#cloudStatus').textContent=`Connected · ${sharedWords.length} shared words shown (latest 200).`;
+  $('#cloudList').innerHTML=sharedWords.length?sharedWords.map(w=>`<div class="row2"><div class="gr"><b>${esc(w.word)}</b> <span class="b ac">${esc(w.bn||'')}</span><div class="mu">${esc((w.pos||[]).map(p=>p.pos).join(', '))} · searched ${Number(w.lookup_count)||1} times</div></div><button class="ib" data-cloud="${esc(w.word)}">Open</button></div>`).join(''):'<p class="mu">No shared words yet. Translate a word to add the first entry.</p>';
+ }catch(err){$('#cloudStatus').textContent='Could not load shared history. Check database setup and public read access.'}
+}
 const count=()=>$('#cnt').textContent=words.length,ago=t=>{const d=Math.floor((Date.now()-t)/864e5);return d<1?'today':d==1?'yesterday':d+'d ago'},rev=(w,s)=>{w.status=s;w.revs++;persist();list()};
 function recent(){$('#recent').innerHTML=words.slice().sort((a,b)=>b.last-a.last).slice(0,8).map(w=>`<button class="chip" data-r="${w.id}">${esc(w.word)}</button>`).join('')}
-function touch(e,k,w){e.looks++;e.last=Date.now();cur={...e,form:e.seen[k]||null,typed:w};persist();show();recent();count();fillEx(e)}
+function touch(e,k,w){e.looks++;e.last=Date.now();cur={...e,form:e.seen[k]||null,typed:w,currentForm:detectCurrentForm(k,e.pos,e.word)};persist();show();recent();count();fillEx(e);cloudSave(e)}
 function adopt(r,k,w){const hk=String(r.word).toLowerCase();let e=words.find(x=>x.word.toLowerCase()==hk);if(!e){e={...r,id:Date.now(),status:'new',looks:0,revs:0,seen:{}};delete e.form;words.unshift(e)}e.seen[k]=r.form||null;touch(e,k,w)}
 async function fillEx(e){for(const p of e.pos||[])for(const x of p.examples||[]){if(x.bn)continue;const t=await tr(x.en);if(!t)continue;x.bn=t.t;persist();if(cur&&cur.id==e.id)show()}}
 function stats(){const n=words.length,c=s=>words.filter(w=>w.status==s).length,m=c('mastered'),l=c('learning');
@@ -106,19 +160,20 @@ function card(){const w=q[qi];if(!w){$('#fc').innerHTML='';return}
 function study(){q=words.filter(w=>w.status!='mastered').sort(()=>Math.random()-.5);if(!q.length)q=words.slice();if(!q.length)return toast('Translate a word first');qi=0;flip=false;card()}
 const flat=w=>({'Word':w.word,'Phonetic':w.phonetic||'','Bengali':w.bn,'Short meaning':(w.short_en||'')+' / '+(w.short_bn||''),'Part of speech':(w.pos||[]).map(p=>p.pos).join(', '),'Verb forms (V1 / V2 / V3)':(w.pos||[]).filter(p=>p.forms).map(p=>[p.forms.v1,p.forms.v2,p.forms.v3].join(' / ')).join('; '),'Example sentences':(w.pos||[]).flatMap(p=>p.examples||[]).slice(0,2).map(e=>e.en+' — '+e.bn).join('\n'),'Status':w.status,'Looked up':w.looks,'Last seen':new Date(w.last).toLocaleDateString()});
 function saveBlob(n,b){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-function xl(){if(!words.length)return toast('No words to export');const ws=XLSX.utils.json_to_sheet(words.map(flat));ws['!cols']=[14,14,16,34,16,24,60,11,10,12].map(w=>({wch:w}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'My Words');saveBlob('shobdo-words.xlsx',new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})]))}
-async function wd(){if(!words.length)return toast('No words to export');
+function xl(arr=words,name='shobdo-words.xlsx'){if(!arr.length)return toast('No words to export');const ws=XLSX.utils.json_to_sheet(arr.map(flat));ws['!cols']=[14,14,16,34,16,24,60,11,10,12].map(w=>({wch:w}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'My Words');saveBlob(name,new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})]))}
+async function wd(arr=words,name='shobdo-words.docx'){if(!arr.length)return toast('No words to export');
  const x=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
  const run=(t,b)=>`<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Nirmala UI"/>${b?'<w:b/><w:bCs/>':''}<w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr>${String(t).split('\n').map((l,i)=>(i?'<w:br/>':'')+`<w:t xml:space="preserve">${x(l)}</w:t>`).join('')}</w:r>`;
- const rows=words.map(flat),keys=Object.keys(rows[0]),cell=(t,b)=>`<w:tc><w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="${b?'F8D7DC':'FFFFFF'}"/></w:tcPr><w:p>${run(t,b)}</w:p></w:tc>`;
+ const rows=arr.map(flat),keys=Object.keys(rows[0]),cell=(t,b)=>`<w:tc><w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="${b?'F8D7DC':'FFFFFF'}"/></w:tcPr><w:p>${run(t,b)}</w:p></w:tc>`;
  const bd=['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="999999"/>`).join('');
  const tbl=`<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${bd}</w:tblBorders></w:tblPr><w:tblGrid>${keys.map(()=>'<w:gridCol w:w="1500"/>').join('')}</w:tblGrid>`+[keys,...rows.map(r=>keys.map(k=>r[k]))].map((r,i)=>`<w:tr>${r.map(c=>cell(c,!i)).join('')}</w:tr>`).join('')+'</w:tbl>';
  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p>${run('Shobdo – My Study Words, '+new Date().toLocaleDateString(),true)}</w:p><w:p/>${tbl}<w:p/><w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="360" w:footer="360" w:gutter="0"/></w:sectPr></w:body></w:document>`;
  const z=new JSZip();z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
  z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
- z.file('word/document.xml',doc);saveBlob('shobdo-words.docx',await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}))}
+ z.file('word/document.xml',doc);saveBlob(name,await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}))}
 function confirm_(t){if(t.dataset.sure)return true;t.dataset.sure=1;t.textContent='Delete?';setTimeout(()=>{delete t.dataset.sure;t.textContent='✕'},2500);return false}
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.cloud){$('#q').value=d.cloud;tab(1);lookup()}
  if(d.say){const u=d.au;u?new Audio(u).play().catch(()=>say(d.say)):say(d.say)}
  if(d.bsay)say(d.bsay,'bn-BD');
  if(d.c){const w=words.find(x=>x.id==d.c);w.status={new:'learning',learning:'mastered',mastered:'new'}[w.status];persist();list()}
@@ -129,5 +184,6 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
 $('#go').onclick=lookup;$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(timer);lookup()}});$('#q').addEventListener('input',()=>{clearTimeout(timer);if($('#q').value.trim().length>1)timer=setTimeout(lookup,900)});
 $('#t1').onclick=()=>tab(1);$('#t2').onclick=()=>tab(2);$('#wf').oninput=list;$('#st').onclick=study;$('#xl').onclick=xl;$('#wd').onclick=wd;
 $('#th').onclick=()=>{const r=document.documentElement,n=r.dataset.theme=='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('shobdo-theme',n)}catch(e){}};
-count();recent();
+$('#refreshCloud').onclick=cloudLoad;$('#cloudExcel').onclick=()=>xl(sharedWords,'shobdo-community-words.xlsx');$('#cloudWord').onclick=()=>wd(sharedWords,'shobdo-community-words.docx');
+count();recent();cloudLoad();
 </script></body></html>
