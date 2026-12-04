@@ -1,6 +1,7 @@
-<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IELTS Lab | English–Bengali Dictionary</title><meta name="theme-color" content="#f4f7fc">
+<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IELTS Lab | English–Bengali Dictionary</title><meta name="theme-color" content="#f4f7fc">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../supabase-config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><style>
 :root{--bg:#f4f7fc;--sf:#fff;--sf2:#f8faff;--ln:#e2e9f3;--tx:#172b4d;--mu:#74839b;--ac:#315eea;--ok:#0c9b83;--wn:#d78b24;--on:#fff;--pale:#edf2ff;--shadow:0 12px 34px rgba(25,48,88,.07)}
 :root[data-theme=dark]{--bg:#101827;--sf:#182438;--sf2:#1d2c43;--ln:#30415a;--tx:#edf3ff;--mu:#a3b2c8;--ac:#7b9aff;--ok:#48c9b1;--wn:#f2bd69;--on:#10203a;--pale:#26385b;--shadow:0 12px 34px rgba(0,0,0,.18)}
@@ -20,11 +21,26 @@
 .sense-no{flex:0 0 23px;height:23px;border-radius:7px;display:grid;place-items:center;background:var(--pale);color:var(--ac);font-weight:800;font-size:12px}
 .sense-en{font-weight:600}.sense-bn{margin-top:4px;color:var(--ok);font-weight:600}
 .word-rel{font-size:13px;line-height:1.8;margin-top:12px;color:var(--mu)}.word-rel b{color:var(--tx)}.word-rel.overall{padding-top:10px;border-top:1px solid var(--ln)}
+
+:root{--bg:#f3f6fb;--sf:#fff;--sf2:#f7f9fd;--ln:#dce4f0;--tx:#17243b;--mu:#65758d;--ac:#315bd6;--ok:#087f70;--wn:#a86b13;--on:#fff;--pale:#e9efff}
+:root[data-theme=dark]{--bg:#101827;--sf:#172338;--sf2:#1d2b42;--ln:#2d3c55;--tx:#edf3ff;--mu:#a6b4ca;--ac:#8aa5ff;--ok:#55d5b4;--wn:#f3bd62;--on:#101827;--pale:#26375c}
+body{background:var(--bg);font-family:Inter,"Bricolage Grotesque",system-ui,sans-serif}body:before{display:none}
+.wrap{max-width:1180px;padding:28px 24px 70px}
+.search-panel{background:linear-gradient(115deg,#244bc4,#4778eb);box-shadow:0 16px 36px #244bc426;border-radius:20px;padding:24px}
+.search-title,.search-note{color:#eef3ff}.sb{border:0;padding:0;gap:12px}.sb input{background:#fff;color:#15223a;border-radius:12px;padding:16px 18px;font-size:18px}.sb .go{background:#10b99b;border-color:#10b99b;padding:14px 24px}
+.content-grid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:22px;align-items:start}
+.sheet,.sidecol{background:var(--sf);border:1px solid var(--ln);border-radius:18px;box-shadow:0 8px 24px #1c31520b}.sheet{padding:26px}.sidecol{padding:20px;position:sticky;top:18px}
+.bn.big{font-size:clamp(27px,4vw,38px);color:var(--ac);line-height:1.55}.tag{background:var(--pale);border:0;color:var(--ac);font-style:normal;font-weight:700}
+.vf>div{background:var(--sf2);border-color:var(--ln)}.vf>div.hl{background:var(--pale);border:2px solid var(--ac)}
+.ib,.chip,.tools button,.seg button{background:var(--sf2)}.dbstatus{font-size:12px;color:#fff;margin-top:9px}.dbstatus.ok{color:#d5fff4}.dbstatus.warn{color:#fff0c9}
+.grammar-box{margin:16px 0;padding:13px 15px;border:1px solid var(--ln);border-left:4px solid var(--ac);border-radius:12px;background:var(--sf2)}.grammar-box p{margin:5px 0 0;color:var(--mu);font-size:13px}
+.history-label{display:block;color:var(--mu);font-size:12px;margin:6px 0}.history-panel{border:1px solid var(--ln);border-radius:12px;background:var(--sf);padding:12px 15px;margin:12px 0}.history-panel summary{cursor:pointer;font-weight:700;color:var(--ac)}.history-row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid var(--ln);font-size:13px}.history-row small{display:block;color:var(--mu)}.history-row time{color:var(--mu);font-size:11px;white-space:nowrap}
+@media(max-width:800px){.content-grid{grid-template-columns:1fr}.sidecol{position:static;display:none}.wrap{padding:16px 14px 48px}.search-panel{padding:17px}.sb{flex-direction:column;align-items:stretch}.sb .go{width:100%}.sheet{padding:18px}}
 </style></head></head><body><div class="sitebar"><div class="sitebar-in"><a class="brand" href="../"><span class="brandmark">IL</span><span>IELTS<span style="color:var(--ac)">Lab</span></span></a><nav class="navlinks"><a href="../">Home</a><a href="../#practice">Practice</a><a class="active" href="./">Vocabulary</a></nav><div class="navright"><span class="navhint">Vocabulary builder</span><button class="ib" id="th" title="Switch theme" aria-label="Switch theme">◐</button></div></div></div>
 <div class="wrap"><div class="pagehead"><div><div class="crumb"><a href="../">IELTS Lab</a>　/　Vocabulary</div><h1>English–Bengali Dictionary</h1><p>Understand every word. Learn how it works. Remember it for good.</p></div><span class="level">IELTS VOCABULARY TOOL</span></div>
-<section class="search-panel"><div class="search-title">LOOK UP AN ENGLISH WORD</div><div class="sb"><input id="q" placeholder="Try: crook, running, beautiful…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="English word"><button class="go" id="go">Translate　→</button></div><div class="search-note">Search any word or form · translation and examples appear automatically</div></section>
+<section class="search-panel"><div class="search-title">LOOK UP AN ENGLISH WORD</div><div class="sb"><input id="q" placeholder="Try: crook, running, beautiful…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="English word"><button class="go" id="go">Translate　→</button></div><div class="search-note">Search any word or form · translation and examples appear automatically</div><div id="dbstatus" class="dbstatus" role="status">Checking shared vocabulary database…</div></section>
 <nav class="tabs"><button id="t1" class="on">Dictionary</button><button id="t2">My vocabulary <i id="cnt">0</i></button></nav>
-<div class="content-grid"><main class="maincol"><section id="p1"><div id="recent" class="chips"></div><div id="out"><div class="empty"><b style="color:var(--tx);font-size:16px">Your word journey starts here</b><p style="margin:6px 0 0">Enter an English word above to see its Bengali meanings, pronunciation, parts of speech, verb forms and example sentences with translations.</p></div></div></section><section id="p2" hidden><div class="tools"><input id="wf" placeholder="Search your saved words" aria-label="Search history"><button id="st" class="on-btn">Start revision</button><button id="xl">Export Excel</button><button id="wd">Export Word</button></div><div id="stats"></div><div id="flt" class="chips"></div><div id="fc"></div><div id="wl"></div></section></main><aside class="sidecol"><h3>Your vocabulary space</h3><p>Every word you look up is added to your personal study list in this browser.</p><div class="side-stat"><span>Saved words</span><b id="sidecount">0</b></div><div class="side-stat"><span>Study status</span><b>Track it</b></div><div class="side-stat"><span>Revision</span><b>Flashcards</b></div><a class="side-link" href="#" id="sidehistory">Open my vocabulary →</a></aside></div></div><div id="toast"></div>
+<div class="content-grid"><main class="maincol"><section id="p1"><div id="recent" class="chips"></div><div id="out"><div class="empty"><b style="color:var(--tx);font-size:16px">Your word journey starts here</b><p style="margin:6px 0 0">Enter an English word above to see its Bengali meanings, pronunciation, parts of speech, verb forms and example sentences with translations.</p></div></div></section><section id="p2" hidden><div class="tools"><input id="wf" placeholder="Search your saved words" aria-label="Search history"><button id="st" class="on-btn">Start revision</button><button id="xl">Export Excel</button><button id="wd">Export Word</button></div><div id="stats"></div><details class="history-panel"><summary>Global search history <span id="history-count"></span></summary><div id="global-history"></div></details><div id="flt" class="chips"></div><div id="fc"></div><div id="wl"></div></section></main><aside class="sidecol"><h3>Your vocabulary space</h3><p>Lookups are shared across visitors when the central database is connected. Saved words and study status are shared.</p><div class="side-stat"><span>Saved words</span><b id="sidecount">0</b></div><div class="side-stat"><span>Study status</span><b>Track it</b></div><div class="side-stat"><span>Revision</span><b>Flashcards</b></div><a class="side-link" href="#" id="sidehistory">Open my vocabulary →</a></aside></div></div><div id="toast"></div>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KS=['v1','v2','v3','ing','s'],NM={v1:'V1 (base form)',v2:'V2 (past simple)',v3:'V3 (past participle)',ing:'V-ing (present participle)',s:'V-s (3rd person singular)'},LB={v1:'V1',v2:'V2',v3:'V3',ing:'V-ing',s:'V-s'};
@@ -42,22 +58,45 @@ function lemmas(w){const c=[],add=b=>b&&b.length>1&&!c.includes(b)&&c.push(b),u=
  if(/ied$/.test(w))add(w.slice(0,-3)+'y');else if(/ed$/.test(w)){const s=w.slice(0,-2);add(s);add(s+'e');add(u(s))}
  if(/ies$/.test(w))add(w.slice(0,-3)+'y');else if(/es$/.test(w)){add(w.slice(0,-2));add(w.slice(0,-1))}else if(/s$/.test(w))add(w.slice(0,-1));
  add(w);return c.filter(b=>keysFor(b,w).length)}
-let words=[],cur=null,q=[],qi=0,flip=false,filt='all',timer=null,rid=0;
+let words=[],cur=null,q=[],qi=0,flip=false,filt='all',timer=null,rid=0,db=null,globalHistory=[];
 try{words=JSON.parse(localStorage.getItem('bnwords')||'[]')}catch(e){}
 words.forEach(w=>{if(!w.status)w.status=w.learned?'mastered':'new';w.looks=w.looks||1;w.last=w.last||w.id||Date.now();w.revs=w.revs||0;w.seen=w.seen||{}});
-const persist=()=>{try{localStorage.setItem('bnwords',JSON.stringify(words))}catch(e){}};
+const persist=(entry=null)=>{try{localStorage.setItem('bnwords',JSON.stringify(words))}catch(e){}if(entry&&db)syncEntry(entry)};
 try{document.documentElement.dataset.theme=localStorage.getItem('shobdo-theme')||'light'}catch(e){}
+const DB_TABLE='word_entries',HISTORY_TABLE='search_history';
+function dbMessage(t,k='warn'){const e=$('#dbstatus');if(e){e.textContent=t;e.className='dbstatus '+k}}
+async function syncEntry(w){if(!db||!w)return;const payload={...w};delete payload.db_id;const row={normalized_word:String(w.word).toLowerCase(),word:w.word,payload,status:w.status||'new',lookup_count:w.looks||1,last_seen:new Date(w.last||Date.now()).toISOString()};const {data,error}=await db.from(DB_TABLE).upsert(row,{onConflict:'normalized_word'}).select('id').single();if(error){dbMessage('Shared save failed: '+error.message);return}w.db_id=data.id}
+async function recordSearch(w,typed){if(!db||!w)return;const {error}=await db.from(HISTORY_TABLE).insert({searched_text:typed,normalized_word:String(w.word).toLowerCase()});if(error)dbMessage('Word saved; history sync failed: '+error.message);else loadHistory()}
+async function loadHistory(){if(!db)return;let all=[],from=0,step=1000;while(true){const {data,error}=await db.from(HISTORY_TABLE).select('id,searched_text,normalized_word,created_at').order('created_at',{ascending:false}).range(from,from+step-1);if(error){dbMessage('History load failed: '+error.message);return}all=all.concat(data||[]);if(!data||data.length<step)break;from+=step}globalHistory=all;recent();const box=$('#global-history'),count=$('#history-count');if(count)count.textContent=`(${all.length})`;if(box)box.innerHTML=all.length?all.map(h=>`<div class="history-row"><span><b>${esc(h.searched_text)}</b><small>${esc(h.normalized_word)}</small></span><time>${new Date(h.created_at).toLocaleString()}</time></div>`).join(''):'<p class="mu">No shared searches yet.</p>'}
+async function loadSharedWords(){if(!db)return;dbMessage('Connecting to shared vocabulary…');const {data,error}=await db.from(DB_TABLE).select('id,normalized_word,word,payload,status,lookup_count,last_seen').order('last_seen',{ascending:false}).limit(2000);if(error){dbMessage('Database error: '+error.message);return}const local=words,remote=(data||[]).map(r=>({...r.payload,id:r.normalized_word,db_id:r.id,word:r.word,status:r.status,looks:r.lookup_count,last:Date.parse(r.last_seen)||Date.now()}));const keys=new Set(remote.map(w=>String(w.word).toLowerCase()));words=remote;for(const w of local){if(!keys.has(String(w.word).toLowerCase())){words.push(w);await syncEntry(w)}}words.sort((a,b)=>b.last-a.last);try{localStorage.setItem('bnwords',JSON.stringify(words))}catch(e){}count();recent();list();dbMessage('Connected · shared vocabulary and global search history are syncing.','ok');await loadHistory()}
+function initSharedDatabase(){const c=window.SHOBDO_SUPABASE||{};if(!window.supabase||!c.url||!c.anonKey||c.url.includes('YOUR_')||c.anonKey.includes('YOUR_')){dbMessage('Shared database is not configured. Add your Supabase URL and anon key to supabase-config.js. Browser storage is currently active.');return}db=window.supabase.createClient(c.url,c.anonKey);loadSharedWords().catch(e=>dbMessage('Connection failed: '+e.message))}
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',2600)}
 function say(t,l){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=l||'en-US';u.rate=.85;const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(u.lang.slice(0,2)));if(v)u.voice=v;else if(l)toast('No Bengali voice found on this device');speechSynthesis.speak(u)}catch(e){toast('Audio is not supported in this browser')}}
 const out=h=>$('#out').innerHTML=h,DC={};
 const dict=w=>DC[w]||(DC[w]=fetch('https://api.dictionaryapi.dev/v2/entries/en/'+encodeURIComponent(w)).then(r=>r.ok?r.json():null).catch(()=>null)),isV=d=>d&&d.some(e=>e.meanings.some(m=>m.partOfSpeech=='verb'));
 async function tr(t){try{const d=await(await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=bn&dt=t&dt=bd&q='+encodeURIComponent(t))).json();return{t:d[0].map(x=>x[0]).join(''),d:d[1]||[]}}catch(e){try{return{t:(await(await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(t)+'&langpair=en|bn')).json()).responseData.translatedText,d:[]}}catch(e2){return null}}}
 function tab(n){$('#p1').hidden=n!=1;$('#p2').hidden=n!=2;$('#t1').className=n==1?'on':'';$('#t2').className=n==2?'on':'';if(n==2)list()}
+
+function otherRoots(w){
+ const out=[];const add=x=>{if(x&&x!==w&&!out.includes(x))out.push(x)};
+ const irregular={mice:'mouse',children:'child',people:'person',men:'man',women:'woman',teeth:'tooth',feet:'foot',geese:'goose',oxen:'ox',better:'good',best:'good',worse:'bad',worst:'bad',farther:'far',farthest:'far',less:'little',least:'little',more:'much',most:'much'};
+ add(irregular[w]);
+ if(/ies$/.test(w))add(w.slice(0,-3)+'y');
+ if(/ves$/.test(w)){add(w.slice(0,-3)+'f');add(w.slice(0,-3)+'fe')}
+ if(/(ches|shes|xes|zes|sses)$/.test(w))add(w.slice(0,-2));
+ else if(/s$/.test(w)&&!/ss$/.test(w))add(w.slice(0,-1));
+ if(/ier$/.test(w))add(w.slice(0,-3)+'y');
+ if(/iest$/.test(w))add(w.slice(0,-4)+'y');
+ if(/er$/.test(w)){const x=w.slice(0,-2);add(x);if(/([b-df-hj-np-tv-z])\1$/.test(x))add(x.slice(0,-1))}
+ if(/est$/.test(w)){const x=w.slice(0,-3);add(x);if(/([b-df-hj-np-tv-z])\1$/.test(x))add(x.slice(0,-1))}
+ if(/ly$/.test(w))add(w.slice(0,-2));
+ return out;
+}
 async function lookup(){const w=$('#q').value.trim();if(!w)return;const id=++rid,k=w.toLowerCase(),hit=words.find(x=>x.seen[k]!==undefined);if(hit)return touch(hit,k,w);
  out('<p class="mu">Looking up meanings, definitions and examples…</p>');
  try{let head=k,dd=null,v=false;const multi=/\s/.test(k);
-  if(!multi){for(const b of lemmas(k)){const d=await dict(b);if(id!==rid)return;if(isV(d)){head=b;dd=d;v=true;break}}if(!dd){dd=await dict(k);if(id!==rid)return}}
-  const t=await tr(head);if(id!==rid)return;
+  if(!multi){for(const b of lemmas(k)){const d=await dict(b);if(id!==rid)return;if(isV(d)){head=b;dd=d;v=true;break}}if(!dd){for(const b of otherRoots(k)){const d=await dict(b);if(id!==rid)return;const ms=(d||[]).flatMap(e=>e.meanings||[]);const noun=/s$/.test(k)&&ms.some(m=>m.partOfSpeech==='noun');const adj=/er$|est$/.test(k)&&ms.some(m=>m.partOfSpeech==='adjective');const adv=/ly$/.test(k)&&ms.some(m=>m.partOfSpeech==='adjective');if(noun||adj||adv){head=b;dd=d;break}}}if(!dd){dd=await dict(k);if(id!==rid)return}}
+  const t=await tr(k);if(id!==rid)return;
   if(!t||(!dd&&!multi&&t.t.toLowerCase()==k))return out('<p class="mu">“'+esc(w)+'” was not found. Check the spelling, or check your internet connection.</p>');
   const bd={};(t.d||[]).forEach(x=>{if(x&&x[0])bd[String(x[0]).toLowerCase()]=Array.isArray(x[1])?x[1].filter(Boolean):[]});
   const groups={};
@@ -72,32 +111,38 @@ async function lookup(){const w=$('#q').value.trim();if(!w)return;const id=++rid
       p.senses.push({en:definition,bn:'',examples:d.example?[{en:d.example,bn:''}]:[]});
     });
   }));
-  let pos=Object.values(groups).slice(0,6);
+  let pos=Object.values(groups).slice(0,10);
   // Translate each dictionary sense separately so learners see the Bengali meaning of every definition,
   // not just one general translation for the headword.
   for(const p of pos){
     p.bn=(bd[p.pos]||[]).slice(0,8);
-    for(const sense of p.senses.slice(0,6)){
+    for(const sense of p.senses.slice(0,12)){
       const z=await tr(sense.en);if(id!==rid)return;sense.bn=z&&z.t||'';
       for(const ex of sense.examples){const ez=await tr(ex.en);if(id!==rid)return;ex.bn=ez&&ez.t||''}
     }
     p.syn=p.syn.slice(0,12);p.ant=p.ant.slice(0,8);
     p.examples=p.senses.flatMap(x=>x.examples).slice(0,8);
     if(p.pos=='verb')p.forms=Object.fromEntries(KS.map((k,i)=>[k,forms(head)[i]]));
+    if(p.pos=='noun'){const irr={mouse:'mice',child:'children',person:'people',man:'men',woman:'women',tooth:'teeth',foot:'feet',goose:'geese',ox:'oxen'};p.nounForms={singular:head,plural:irr[head]||(/[^aeiou]y$/.test(head)?head.slice(0,-1)+'ies':/(s|x|z|ch|sh)$/.test(head)?head+'es':head+'s')}}
+    if(p.pos=='adjective'){const irr={good:['better','best'],bad:['worse','worst'],far:['farther/further','farthest/furthest'],little:['less','least'],many:['more','most'],much:['more','most']};const pair=irr[head]||(/y$/.test(head)?[head.slice(0,-1)+'ier',head.slice(0,-1)+'iest']:/e$/.test(head)?[head+'r',head+'st']:/[aeiou][^aeiou]$/.test(head)?[head+head.slice(-1)+'er',head+head.slice(-1)+'est']:[head+'er',head+'est']);p.adjForms={base:head,comparative:pair[0],superlative:pair[1]}}
   }
   if(!pos.length)pos=(t.d||[]).slice(0,6).map(x=>({pos:x[0],bn:Array.isArray(x[1])?x[1].slice(0,8):[],senses:[],examples:[],syn:[],ant:[]}));
   const ph=dd&&dd.flatMap(e=>e.phonetics||[]),au=ph&&ph.filter(x=>x.audio);
   const allBn=[...new Set([...(t.t?[t.t]:[]),...Object.values(bd).flat()])].filter(Boolean);
   const r={word:multi?w:head,phonetic:(dd&&(dd[0].phonetic||(ph.find(x=>x.text)||{}).text))||'',audio:au&&au.length?(au.find(x=>/-us/.test(x.audio))||au[0]).audio:'',bn:allBn.join(' • ')||t.t,meanings:allBn,short_en:((pos[0]&&pos[0].senses[0]&&pos[0].senses[0].en)||'').split(/[;.]/)[0].slice(0,120),short_bn:((pos[0]&&pos[0].bn&&pos[0].bn[0])||t.t||''),pos,form:v?{keys:keysFor(head,k)}:null};
-  adopt(r,k,w)}catch(e){if(id==rid)out('<p class="mu">Lookup failed. Check your internet connection and try again.</p>')}}
+  r.analysis=analyseTypedForm(w,head,dd,v?keysFor(head,k):[]);adopt(r,k,w)}catch(e){if(id==rid)out('<p class="mu">Lookup failed. Check your internet connection and try again.</p>')}}
+function analyseTypedForm(typed,root,dictData,verbKeys=[]){const w=String(typed||'').toLowerCase(),b=String(root||w).toLowerCase();if(verbKeys&&verbKeys.length){const k=verbKeys[0],labels={v1:'V1 · Base form',v2:'V2 · Past simple',v3:'V3 · Past participle',ing:'V-ing · Present participle',s:'V-s/es · Third-person singular'};return{root:b,form:labels[k]||k,pos:'verb',note:`${w} is the ${labels[k]||k} form of ${b}.`}}const plurals={mouse:'mice',child:'children',person:'people',man:'men',woman:'women',tooth:'teeth',foot:'feet',goose:'geese',ox:'oxen'};if(plurals[b]===w||((dictData||[]).some(e=>(e.meanings||[]).some(m=>m.partOfSpeech==='noun'))&&w!==b&&/s$/.test(w)))return{root:b,form:'Plural noun',pos:'noun',note:`${w} is a plural noun form of ${b}.`};const ia={good:['better','best'],bad:['worse','worst'],far:['farther','farthest'],little:['less','least'],many:['more','most'],much:['more','most']};for(const [base,forms] of Object.entries(ia)){if(forms.includes(w))return{root:base,form:w===forms[0]?'Comparative':'Superlative',pos:'adjective',note:`${w} is the ${w===forms[0]?'comparative':'superlative'} form of ${base}.`}}if(/ly$/.test(w))return{root:w.slice(0,-2),form:'Adverb (-ly)',pos:'adverb',note:'An adverb commonly describing how an action happens.'};if(/ing$/.test(w))return{root:b,form:'V-ing',pos:'verb',note:`${w} is the -ing form of ${b}; it may work as a present participle or gerund.`};if(/ed$/.test(w)||/ied$/.test(w)){if((dictData||[]).some(e=>(e.meanings||[]).some(m=>m.partOfSpeech==='verb')))return{root:b,form:'V2 / V3',pos:'verb',note:'An -ed past form; sentence context distinguishes V2 from V3.'}}if(/er$/.test(w)||/est$/.test(w))return{root:b,form:/est$/.test(w)?'Superlative':'Comparative',pos:'adjective',note:'Possible comparative or superlative adjective form; confirm with sentence context.'};if(/s$/.test(w))return{root:b,form:'Plural noun or V-s',pos:'noun / verb',note:'Could be a plural noun or third-person singular verb; context determines the role.'};return{root:b,form:'Base / dictionary form',pos:'see parts of speech',note:'The dictionary form; grammatical role depends on sentence context.'}}
 function show(){const c=cur,f=c.form,hl=(f&&f.keys)||[],sy=[...new Set((c.pos||[]).flatMap(p=>p.syn||[]))].slice(0,20),ant=[...new Set((c.pos||[]).flatMap(p=>p.ant||[]))].slice(0,12);
  let h=`<article class="sheet"><div class="top"><div><h2>${esc(c.word)}</h2><div class="mu">${esc(c.phonetic)}</div></div><div class="acts"><button class="ib" data-say="${esc(c.word)}" data-au="${esc(c.audio||'')}">🔊 English</button><button class="ib" data-bsay="${esc(c.bn)}">🔊 বাংলা</button></div></div>
  <div class="bn big">${esc(c.bn||'')}</div><p class="sm">${esc(c.short_en||'')}${c.short_en&&c.short_bn?' — ':''}<span class="b">${esc(c.short_bn||'')}</span></p>
  ${c.meanings&&c.meanings.length>1?`<div class="meaning-pills"><b>Other Bengali meanings:</b> ${c.meanings.slice(1,12).map(x=>`<span class="meaning-pill">${esc(x)}</span>`).join(' ')}</div>`:''}
+ <div class="grammar-box"><b>Grammatical form of “${esc(c.typed||c.word)}”</b><div><strong>${esc(c.analysis?.form||'Dictionary form')}</strong> · Root: <b>${esc(c.analysis?.root||c.word)}</b> · ${esc(c.analysis?.pos||'word class')}</div><p>${esc(c.analysis?.note||'')}</p></div>
  <div class="seg" role="group" aria-label="Mastery">${['new','learning','mastered'].map(s=>`<button data-st="${s}" class="${c.status==s?'on '+s:''}">${s}</button>`).join('')}</div>`;
  if(hl.length)h+=`<div class="fm"><b>“${esc(c.typed)}”</b> is ${hl.map(k=>NM[k]).join(' and ')}${String(c.typed).toLowerCase()!=String(c.word).toLowerCase()?` of <b>${esc(c.word)}</b>`:''}</div>`;
  (c.pos||[]).forEach((p,pi)=>{const pbn=Array.isArray(p.bn)?p.bn:p.bn?[p.bn]:[];h+=`<section class="ps"><div class="ph"><span class="tag">${esc(p.pos)}</span><span class="b ac">${pbn.map(esc).join(' • ')}</span></div>`;
   if(p.forms)h+='<div class="vf">'+KS.map(k=>`<div class="${hl.includes(k)?'hl':''}"><small>${LB[k]}</small><b>${esc(p.forms[k])}</b></div>`).join('')+'</div>';
+  if(p.nounForms)h+=`<div class="vf"><div class="${c.analysis?.form==='Plural noun'?'hl':''}"><small>Singular</small><b>${esc(p.nounForms.singular)}</b></div><div class="${c.analysis?.form==='Plural noun'?'hl':''}"><small>Plural</small><b>${esc(p.nounForms.plural)}</b></div></div>`;
+  if(p.adjForms)h+=`<div class="vf"><div><small>Base adjective</small><b>${esc(p.adjForms.base)}</b></div><div class="${c.analysis?.form==='Comparative'?'hl':''}"><small>Comparative</small><b>${esc(p.adjForms.comparative)}</b></div><div class="${c.analysis?.form==='Superlative'?'hl':''}"><small>Superlative</small><b>${esc(p.adjForms.superlative)}</b></div></div>`;
   if(p.senses&&p.senses.length){h+='<div class="sense-list"><h4>Meanings & definitions</h4>'+p.senses.map((x,i)=>`<div class="sense"><div class="sense-head"><span class="sense-no">${i+1}</span><div><div class="sense-en">${esc(x.en)}</div>${x.bn?`<div class="sense-bn b">${esc(x.bn)}</div>`:''}</div></div>${(x.examples||[]).map(e=>`<div class="ex"><button class="ib" data-say="${esc(e.en)}">🔊</button><div>${esc(e.en)}<div class="b mu">${e.bn?esc(e.bn):'Translation unavailable'}</div></div></div>`).join('')}</div>`).join('')+'</div>'}
   else if(p.def)h+=`<p class="mu">${esc(p.def)}</p>`;
   if(!p.senses?.length)(p.examples||[]).forEach(e=>h+=`<div class="ex"><button class="ib" data-say="${esc(e.en)}">🔊</button><div>${esc(e.en)}<div class="b mu">${e.bn?esc(e.bn):'Translation unavailable'}</div></div></div>`);
@@ -108,10 +153,10 @@ function show(){const c=cur,f=c.form,hl=(f&&f.keys)||[],sy=[...new Set((c.pos||[
  if(ant.length)h+=`<div class="word-rel overall"><b>All antonyms:</b> ${ant.map(esc).join(', ')}</div>`;
  h+='</article>';out(h)}
 const count=()=>{$('#cnt').textContent=words.length;if($('#sidecount'))$('#sidecount').textContent=words.length},ago=t=>{const d=Math.floor((Date.now()-t)/864e5);return d<1?'today':d==1?'yesterday':d+'d ago'},rev=(w,s)=>{w.status=s;w.revs++;persist();list()};
-function recent(){$('#recent').innerHTML=words.slice().sort((a,b)=>b.last-a.last).slice(0,8).map(w=>`<button class="chip" data-r="${w.id}">${esc(w.word)}</button>`).join('')}
-function touch(e,k,w){e.looks++;e.last=Date.now();cur={...e,form:e.seen[k]||null,typed:w};persist();show();recent();count();fillEx(e)}
+function recent(){const h=globalHistory.length?globalHistory.slice(0,10).map(x=>{const w=words.find(v=>String(v.word).toLowerCase()===x.normalized_word);return w?`<button class="chip" data-r="${w.id}" title="Shared search">${esc(x.searched_text)}</button>`:''}).join(''):words.slice().sort((a,b)=>b.last-a.last).slice(0,8).map(w=>`<button class="chip" data-r="${w.id}">${esc(w.word)}</button>`).join('');$('#recent').innerHTML=(globalHistory.length?'<small class="history-label">Recent searches across all visitors</small>':'')+h}
+function touch(e,k,w){e.looks++;e.last=Date.now();cur={...e,form:e.seen[k]||null,typed:w,analysis:analyseTypedForm(w,e.word,[],e.seen[k]&&e.seen[k].keys||[])};persist(e);recordSearch(e,w);show();recent();count();fillEx(e)}
 function adopt(r,k,w){const hk=String(r.word).toLowerCase();let e=words.find(x=>x.word.toLowerCase()==hk);if(!e){e={...r,id:Date.now(),status:'new',looks:0,revs:0,seen:{}};delete e.form;words.unshift(e)}e.seen[k]=r.form||null;touch(e,k,w)}
-async function fillEx(e){for(const p of e.pos||[])for(const x of p.examples||[]){if(x.bn)continue;const t=await tr(x.en);if(!t)continue;x.bn=t.t;persist();if(cur&&cur.id==e.id)show()}}
+async function fillEx(e){for(const p of e.pos||[])for(const x of p.examples||[]){if(x.bn)continue;const t=await tr(x.en);if(!t)continue;x.bn=t.t;persist(e);if(cur&&cur.id==e.id)show()}}
 function stats(){const n=words.length,c=s=>words.filter(w=>w.status==s).length,m=c('mastered'),l=c('learning');
  $('#stats').innerHTML=n?`<div class="stat"><div><b>${n}</b><span>words</span></div><div><b style="color:var(--ok)">${m}</b><span>mastered</span></div><div><b style="color:var(--wn)">${l}</b><span>learning</span></div><div><b>${n-m-l}</b><span>new</span></div></div><div class="bar"><i style="width:${m/n*100}%;background:var(--ok)"></i><i style="width:${l/n*100}%;background:var(--wn)"></i></div>`:'';
  $('#flt').innerHTML=[['all','All'],['new','New'],['learning','Learning'],['mastered','Mastered']].map(([k,t])=>`<button class="chip${filt==k?' on':''}" data-f="${k}">${t}${k=='all'?'':' '+c(k)}</button>`).join('')}
@@ -139,13 +184,13 @@ function confirm_(t){if(t.dataset.sure)return true;t.dataset.sure=1;t.textConten
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
  if(d.say){const u=d.au;u?new Audio(u).play().catch(()=>say(d.say)):say(d.say)}
  if(d.bsay)say(d.bsay,'bn-BD');
- if(d.c){const w=words.find(x=>x.id==d.c);w.status={new:'learning',learning:'mastered',mastered:'new'}[w.status];persist();list()}
- if(d.st&&cur){const w=words.find(x=>x.id==cur.id);if(w){w.status=cur.status=d.st;persist();show()}}
+ if(d.c){const w=words.find(x=>x.id==d.c);w.status={new:'learning',learning:'mastered',mastered:'new'}[w.status];persist(w);list()}
+ if(d.st&&cur){const w=words.find(x=>x.id==cur.id);if(w){w.status=cur.status=d.st;persist(w);show()}}
  if(d.f){filt=d.f;list()}
  if(d.r){const w=words.find(x=>x.id==d.r);if(w){$('#q').value=w.word;touch(w,w.word.toLowerCase(),w.word)}}
- if(d.d&&confirm_(t)){words=words.filter(x=>x.id!=d.d);persist();list();recent()}});
+ if(d.d&&confirm_(t)){const gone=words.find(x=>x.id==d.d);words=words.filter(x=>x.id!=d.d);try{localStorage.setItem('bnwords',JSON.stringify(words))}catch(e){}if(db&&gone)db.from(DB_TABLE).delete().eq('normalized_word',String(gone.word).toLowerCase());list();recent()}});
 $('#go').onclick=lookup;$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(timer);lookup()}});$('#q').addEventListener('input',()=>{clearTimeout(timer);if($('#q').value.trim().length>1)timer=setTimeout(lookup,900)});
 $('#t1').onclick=()=>tab(1);$('#t2').onclick=()=>tab(2);$('#wf').oninput=list;$('#st').onclick=study;$('#xl').onclick=xl;$('#wd').onclick=wd;
 $('#th').onclick=()=>{const r=document.documentElement,n=r.dataset.theme=='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('shobdo-theme',n)}catch(e){}};
-count();recent();if($('#sidecount'))$('#sidecount').textContent=words.length;$('#sidehistory').onclick=e=>{e.preventDefault();tab(2)};
+count();recent();if($('#sidecount'))$('#sidecount').textContent=words.length;$('#sidehistory').onclick=e=>{e.preventDefault();tab(2)};initSharedDatabase();const initialWord=new URLSearchParams(location.search).get('word');if(initialWord){$('#q').value=initialWord;setTimeout(lookup,250)};
 </script></body></html>
