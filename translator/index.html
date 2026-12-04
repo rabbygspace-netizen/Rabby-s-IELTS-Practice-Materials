@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
   --bg:#091316;
@@ -653,8 +654,12 @@ textarea{resize:vertical}
     <input class="modal-input" id="sbUrl" placeholder="https://your-project-id.supabase.co">
     <label class="modal-lbl" for="sbKey">Supabase Anon Public Key</label>
     <input class="modal-input" id="sbKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
-    <label class="modal-lbl" for="sbSpace">Personal Sync Passcode / Space ID</label>
-    <input class="modal-input" id="sbSpace" placeholder="e.g. rabby-ielts-2026 (same passcode on all devices)">
+    <label class="modal-lbl" for="sbEmail">Supabase account email</label>
+    <input class="modal-input" id="sbEmail" type="email" autocomplete="username" placeholder="Your account email">
+    <label class="modal-lbl" for="sbPassword">Supabase account password</label>
+    <input class="modal-input" id="sbPassword" type="password" autocomplete="current-password" placeholder="Your account password">
+    <label class="modal-lbl" for="sbSpace">Sync space label (optional)</label>
+    <input class="modal-input" id="sbSpace" placeholder="e.g. rabby-ielts-2026 (same Supabase account on all devices)">
     <div class="row" style="margin-top:10px">
       <button class="go" id="sbSave">Save & Sync Now</button>
       <button id="sbClear">Disconnect</button>
@@ -672,7 +677,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* --- EMBEDDED GEMINI API KEY & STATUS --- */
-const DEFAULT_GEMINI_KEY = 'AIzaSyDmWLqTlTmFx4jw9OP21KUXLOP59Fl1lsI';
+const DEFAULT_GEMINI_KEY = '';
 const GEMINI_KEY_STORAGE = 'shobdo_gemini_key_override';
 
 function getGeminiKey() {
@@ -742,6 +747,36 @@ function setSupabaseCfg(url, key, space) {
   } catch (e) {}
 }
 
+let sbClient = null;
+let sbUser = null;
+function initSupabaseClient() {
+  const cfg = getSupabaseCfg();
+  if (!cfg || !window.supabase?.createClient) return null;
+  if (!sbClient) sbClient = window.supabase.createClient(cfg.url, cfg.key);
+  return sbClient;
+}
+async function signInCloud(email, password) {
+  const client = initSupabaseClient();
+  if (!client) throw new Error('Check Supabase URL and anon key.');
+  const {data, error} = await client.auth.signInWithPassword({email, password});
+  if (error) throw error;
+  sbUser = data.user;
+  return sbUser;
+}
+async function currentCloudUser() {
+  const client = initSupabaseClient();
+  if (!client) return null;
+  const {data, error} = await client.auth.getUser();
+  if (error) return null;
+  sbUser = data.user;
+  return sbUser;
+}
+async function signOutCloud() {
+  const client = initSupabaseClient();
+  if (client) await client.auth.signOut();
+  sbUser = null;
+}
+
 function setDbIndicator(state, text) {
   const el = $('#dbStatus');
   const tx = $('#dbStatusTxt');
@@ -753,9 +788,13 @@ function setDbIndicator(state, text) {
 async function sbRequest(path, options = {}) {
   const cfg = getSupabaseCfg();
   if (!cfg) return null;
+  const client = initSupabaseClient();
+  const {data: sessionData} = client ? await client.auth.getSession() : {data:{session:null}};
+  const accessToken = sessionData?.session?.access_token;
+  if (!accessToken) throw new Error('Please sign in to your Supabase account first.');
   const headers = {
     'apikey': cfg.key,
-    'Authorization': 'Bearer ' + cfg.key,
+    'Authorization': 'Bearer ' + accessToken,
     'Content-Type': 'application/json',
     ...(options.headers || {})
   };
@@ -779,6 +818,7 @@ async function pushWordToCloud(entry) {
     setDbIndicator('warn', 'Syncing…');
     const cleanWord = String(entry.word).toLowerCase().trim();
     const payload = {
+      user_id: sbUser?.id || (await currentCloudUser())?.id,
       space_id: cfg.space,
       word_key: cleanWord,
       word: entry.word,
@@ -789,7 +829,7 @@ async function pushWordToCloud(entry) {
       data: entry,
       updated_at: new Date().toISOString()
     };
-    await sbRequest('shobdo_words?on_conflict=space_id,word_key', {
+    await sbRequest('shobdo_words?on_conflict=user_id,space_id,word_key', {
       method: 'POST',
       headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
       body: payload
@@ -806,7 +846,7 @@ async function deleteWordFromCloud(wordText) {
   try {
     const cleanWord = String(wordText).toLowerCase().trim();
     await sbRequest(
-      `shobdo_words?space_id=eq.${encodeURIComponent(cfg.space)}&word_key=eq.${encodeURIComponent(cleanWord)}`,
+      `shobdo_words?user_id=eq.${encodeURIComponent((await currentCloudUser()).id)}&space_id=eq.${encodeURIComponent(cfg.space)}&word_key=eq.${encodeURIComponent(cleanWord)}`,
       { method: 'DELETE' }
     );
     setDbIndicator('ok', `DB Connected (${words.length})`);
@@ -822,9 +862,11 @@ async function syncAllWithCloud(silent = false) {
     return false;
   }
   try {
+    const user = await currentCloudUser();
+    if (!user) throw new Error('Sign in required. Open Cloud DB and sign in.');
     setDbIndicator('warn', 'Syncing…');
     const rows = await sbRequest(
-      `shobdo_words?space_id=eq.${encodeURIComponent(cfg.space)}&select=word_key,data,last_seen,looks,revs,status&order=last_seen.desc`
+      `shobdo_words?user_id=eq.${encodeURIComponent((await currentCloudUser()).id)}&space_id=eq.${encodeURIComponent(cfg.space)}&select=word_key,data,last_seen,looks,revs,status&order=last_seen.desc`
     );
     const byKey = new Map();
     words.forEach(w => byKey.set(String(w.word).toLowerCase().trim(), w));
@@ -868,6 +910,7 @@ async function syncAllWithCloud(silent = false) {
       const k = String(w.word).toLowerCase().trim();
       if (!remoteKeys.has(k)) {
         toUpload.push({
+          user_id: user.id,
           space_id: cfg.space,
           word_key: k,
           word: w.word,
@@ -882,7 +925,7 @@ async function syncAllWithCloud(silent = false) {
     });
 
     if (toUpload.length) {
-      await sbRequest('shobdo_words?on_conflict=space_id,word_key', {
+      await sbRequest('shobdo_words?on_conflict=user_id,space_id,word_key', {
         method: 'POST',
         headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
         body: toUpload
@@ -2474,21 +2517,28 @@ $('#sbSave').onclick = async () => {
   const url = $('#sbUrl').value.trim();
   const key = $('#sbKey').value.trim();
   const space = $('#sbSpace').value.trim() || EMBEDDED_SYNC_SPACE;
-  if (!url || !key) {
-    $('#sbMsg').textContent = 'Enter both URL and Anon Key.';
+  const email = $('#sbEmail').value.trim();
+  const password = $('#sbPassword').value;
+  if (!url || !key || !email || !password) {
+    $('#sbMsg').textContent = 'Enter project URL, anon key, email and password.';
     return;
   }
   setSupabaseCfg(url, key, space);
-  $('#sbMsg').textContent = 'Connecting & syncing…';
-  const ok = await syncAllWithCloud(false);
-  if (ok) {
-    $('#dbModal').classList.remove('open');
-  } else {
-    $('#sbMsg').textContent = 'Could not reach table "shobdo_words". Check setup guide.';
+  sbClient = null;
+  $('#sbMsg').textContent = 'Signing in & syncing…';
+  try {
+    await signInCloud(email, password);
+    const ok = await syncAllWithCloud(false);
+    if (ok) $('#dbModal').classList.remove('open');
+    else $('#sbMsg').textContent = 'Sync failed. Check SQL setup and account.';
+  } catch (e) {
+    $('#sbMsg').textContent = e.message || 'Sign-in failed. Create the account in Supabase Authentication first.';
   }
 };
-$('#sbClear').onclick = () => {
+$('#sbClear').onclick = async () => {
+  await signOutCloud().catch(()=>{});
   setSupabaseCfg('', '', '');
+  sbClient = null;
   setDbIndicator('err', 'DB Not Connected');
   $('#sbUrl').value = '';
   $('#sbKey').value = '';
@@ -2567,7 +2617,10 @@ $('#th').onclick = () => {
 count();
 recent();
 if (getSupabaseCfg()) {
-  syncAllWithCloud(true);
+  currentCloudUser().then(user => {
+    if (user) syncAllWithCloud(true);
+    else setDbIndicator('warn', 'Sign in required');
+  });
 } else {
   setDbIndicator('err', 'DB Not Connected');
 }
