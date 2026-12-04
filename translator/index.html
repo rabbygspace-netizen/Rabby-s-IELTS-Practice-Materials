@@ -151,11 +151,33 @@ function curatedCrook(typed){
  const meanings=['বক্ররেখা','বাঁকা লাঠি','অপরাধী','প্রতারক','বাঁকানো','অসুস্থ'];
  return {word:'crook',phonetic:'krʊk',audio:'',bn:'বক্ররেখা, বাঁকা লাঠি, অপরাধী',meanings,short_en:'a bend or curve; a dishonest person; to bend',short_bn:'বাঁক বা বক্ররেখা; অপরাধী; বাঁকানো',pos,form:null,analysis:analyseTypedForm(typed,'crook',[],[]),synonyms:['bend','curve','criminal','thief','robber']};
 }
+function hasFullSenseLayout(entry){
+ if(!entry||!Array.isArray(entry.pos)||!entry.pos.length)return false;
+ const senses=entry.pos.flatMap(p=>Array.isArray(p.senses)?p.senses:[]);
+ return senses.length>0&&senses.every(x=>x.en&&x.bn&&Array.isArray(x.examples)&&x.examples.length>=2&&x.examples.slice(0,2).every(e=>e.en&&e.bn));
+}
+function sampleExamples(word,pos,definition){
+ const w=String(word||'').trim(),d=String(definition||'').trim().replace(/[.]+$/,'');
+ const clean=d.replace(/^(a|an|the|to)\s+/i,'');
+ const first={noun:`A ${w} is ${clean}.`,verb:`To ${w} means ${clean}.`,adjective:`Something that is ${w} is ${clean}.`,adverb:`Doing something ${w} means doing it ${clean}.`};
+ const second={
+  noun:`She wrote about the ${w} in her notebook.`,
+  verb:`They may ${w} when the opportunity comes.`,
+  adjective:`Everyone agreed that the result was ${w}.`,
+  adverb:`He completed the task ${w}.`,
+  pronoun:`The teacher explained how to use “${w}” correctly.`,
+  preposition:`She learned how “${w}” is used in English.`,
+  conjunction:`He used “${w}” while joining the two clauses.`,
+  interjection:`“${w}!” she said in surprise.`,
+  phrase:`She learned when to use “${w}” in English.`
+ };
+ return [first[pos]||`The word “${w}” is used in English.`,second[pos]||`She learned how to use “${w}” in a sentence.`];
+}
 async function lookup(){const w=$('#q').value.trim();if(!w)return;const id=++rid,k=w.toLowerCase();
- // Always prefer the complete curated entry for “crook”, even when an older
- // version already exists in local storage or the shared Supabase database.
+ // Crook remains a curated reference entry; every other word uses the same rich, multi-sense pipeline.
  if(k==='crook'){const entry=curatedCrook(w),existing=words.find(x=>String(x.word).toLowerCase()==='crook');if(existing){const keep={id:existing.id,status:existing.status||'new',looks:existing.looks||0,revs:existing.revs||0,last:existing.last||Date.now(),seen:existing.seen||{},db_id:existing.db_id};Object.assign(existing,entry,keep);existing.seen[k]=null;touch(existing,k,w)}else adopt(entry,k,w);return}
- const hit=words.find(x=>x.seen[k]!==undefined);if(hit)return touch(hit,k,w);
+ const hit=words.find(x=>x.seen&&x.seen[k]!==undefined);
+ if(hit&&hasFullSenseLayout(hit))return touch(hit,k,w);
  out('<p class="mu">Looking up meanings, definitions and examples…</p>');
  try{let head=k,dd=null,v=false;const multi=/\s/.test(k);
   if(!multi){for(const b of lemmas(k)){const d=await dict(b);if(id!==rid)return;if(isV(d)){head=b;dd=d;v=true;break}}if(!dd){for(const b of otherRoots(k)){const d=await dict(b);if(id!==rid)return;const ms=(d||[]).flatMap(e=>e.meanings||[]);const noun=/s$/.test(k)&&ms.some(m=>m.partOfSpeech==='noun');const adj=/er$|est$/.test(k)&&ms.some(m=>m.partOfSpeech==='adjective');const adv=/ly$/.test(k)&&ms.some(m=>m.partOfSpeech==='adjective');if(noun||adj||adv){head=b;dd=d;break}}}if(!dd){dd=await dict(k);if(id!==rid)return}}
@@ -179,9 +201,13 @@ async function lookup(){const w=$('#q').value.trim();if(!w)return;const id=++rid
   // not just one general translation for the headword.
   for(const p of pos){
     p.bn=(bd[p.pos]||[]).slice(0,8);
-    for(const sense of p.senses.slice(0,12)){
+    for(const sense of p.senses.slice(0,20)){
       const z=await tr(sense.en);if(id!==rid)return;sense.bn=z&&z.t||'';
-      for(const ex of sense.examples){const ez=await tr(ex.en);if(id!==rid)return;ex.bn=ez&&ez.t||''}
+      // Keep real dictionary examples first; add two clear fallback examples when the source has fewer.
+      const examples=(sense.examples||[]).filter(e=>e&&e.en).slice(0,2);
+      for(const line of sampleExamples(head,p.pos,sense.en))if(examples.length<2&&!examples.some(e=>e.en.toLowerCase()===line.toLowerCase()))examples.push({en:line,bn:''});
+      sense.examples=examples.slice(0,2);
+      for(const ex of sense.examples){if(!ex.bn){const ez=await tr(ex.en);if(id!==rid)return;ex.bn=ez&&ez.t||''}}
     }
     p.syn=p.syn.slice(0,12);p.ant=p.ant.slice(0,8);
     p.examples=p.senses.flatMap(x=>x.examples).slice(0,8);
@@ -215,7 +241,7 @@ function show(){const c=cur||{},hl=(c.form&&c.form.keys)||[],syn=[...new Set([..
 const count=()=>{$('#cnt').textContent=words.length;if($('#sidecount'))$('#sidecount').textContent=words.length},ago=t=>{const d=Math.floor((Date.now()-t)/864e5);return d<1?'today':d==1?'yesterday':d+'d ago'},rev=(w,s)=>{w.status=s;w.revs++;persist();list()};
 function recent(){const h=globalHistory.length?globalHistory.slice(0,10).map(x=>{const w=words.find(v=>String(v.word).toLowerCase()===x.normalized_word);return w?`<button class="chip" data-r="${w.id}" title="Shared search">${esc(x.searched_text)}</button>`:''}).join(''):words.slice().sort((a,b)=>b.last-a.last).slice(0,8).map(w=>`<button class="chip" data-r="${w.id}">${esc(w.word)}</button>`).join('');$('#recent').innerHTML=(globalHistory.length?'<small class="history-label">Recent searches across all visitors</small>':'')+h}
 function touch(e,k,w){e.looks++;e.last=Date.now();cur={...e,form:e.seen[k]||null,typed:w,analysis:analyseTypedForm(w,e.word,[],e.seen[k]&&e.seen[k].keys||[])};persist(e);recordSearch(e,w);show();recent();count();fillEx(e)}
-function adopt(r,k,w){const hk=String(r.word).toLowerCase();let e=words.find(x=>x.word.toLowerCase()==hk);if(!e){e={...r,id:Date.now(),status:'new',looks:0,revs:0,seen:{}};delete e.form;words.unshift(e)}e.seen[k]=r.form||null;touch(e,k,w)}
+function adopt(r,k,w){const hk=String(r.word).toLowerCase();let e=words.find(x=>String(x.word).toLowerCase()==hk);if(!e){e={...r,id:Date.now(),status:'new',looks:0,revs:0,seen:{}};words.unshift(e)}else{const keep={id:e.id,status:e.status||'new',looks:e.looks||0,revs:e.revs||0,last:e.last||Date.now(),seen:e.seen||{},db_id:e.db_id};Object.assign(e,r,keep)}e.seen[k]=r.form||null;touch(e,k,w)}
 async function fillEx(e){for(const p of e.pos||[])for(const x of p.examples||[]){if(x.bn)continue;const t=await tr(x.en);if(!t)continue;x.bn=t.t;persist(e);if(cur&&cur.id==e.id)show()}}
 function stats(){const n=words.length,c=s=>words.filter(w=>w.status==s).length,m=c('mastered'),l=c('learning');
  $('#stats').innerHTML=n?`<div class="stat"><div><b>${n}</b><span>words</span></div><div><b style="color:var(--ok)">${m}</b><span>mastered</span></div><div><b style="color:var(--wn)">${l}</b><span>learning</span></div><div><b>${n-m-l}</b><span>new</span></div></div><div class="bar"><i style="width:${m/n*100}%;background:var(--ok)"></i><i style="width:${l/n*100}%;background:var(--wn)"></i></div>`:'';
@@ -247,8 +273,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(d.c){const w=words.find(x=>x.id==d.c);w.status={new:'learning',learning:'mastered',mastered:'new'}[w.status];persist(w);list()}
  if(d.st&&cur){const w=words.find(x=>x.id==cur.id);if(w){w.status=cur.status=d.st;persist(w);show()}}
  if(d.f){filt=d.f;list()}
- if(d.r){const w=words.find(x=>x.id==d.r);if(w){tab(1);$('#q').value=w.word;if(String(w.word).toLowerCase()==='crook')lookup();else touch(w,w.word.toLowerCase(),w.word)}}
- if(d.gh){const w=words.find(x=>String(x.word).toLowerCase()===d.gh);tab(1);$('#q').value=d.typed||d.gh;if(d.gh==='crook')lookup();else if(w)touch(w,d.gh,d.typed||d.gh);else lookup()}
+ if(d.r){const w=words.find(x=>x.id==d.r);if(w){tab(1);$('#q').value=w.word;if(!hasFullSenseLayout(w)||String(w.word).toLowerCase()==='crook')lookup();else touch(w,w.word.toLowerCase(),w.word)}}
+ if(d.gh){const w=words.find(x=>String(x.word).toLowerCase()===d.gh);tab(1);$('#q').value=d.typed||d.gh;if(d.gh==='crook'||!w||!hasFullSenseLayout(w))lookup();else touch(w,d.gh,d.typed||d.gh)}
  if(d.d&&confirm_(t)){const gone=words.find(x=>x.id==d.d);words=words.filter(x=>x.id!=d.d);try{localStorage.setItem('bnwords',JSON.stringify(words))}catch(e){}if(db&&gone)db.from(DB_TABLE).delete().eq('normalized_word',String(gone.word).toLowerCase());list();recent()}});
 $('#go').onclick=lookup;$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(timer);lookup()}});$('#q').addEventListener('input',()=>{clearTimeout(timer);if($('#q').value.trim().length>1)timer=setTimeout(lookup,900)});
 $('#t1').onclick=()=>tab(1);$('#t2').onclick=()=>tab(2);$('#wf').oninput=list;$('#st').onclick=study;$('#xl').onclick=xl;$('#wd').onclick=wd;
