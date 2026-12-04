@@ -36,11 +36,80 @@ body{background:var(--bg);font-family:Inter,"Bricolage Grotesque",system-ui,sans
 .grammar-box{margin:16px 0;padding:13px 15px;border:1px solid var(--ln);border-left:4px solid var(--ac);border-radius:12px;background:var(--sf2)}.grammar-box p{margin:5px 0 0;color:var(--mu);font-size:13px}
 .history-label{display:block;color:var(--mu);font-size:12px;margin:6px 0}.history-panel{border:1px solid var(--ln);border-radius:12px;background:var(--sf);padding:12px 15px;margin:12px 0}.history-panel summary{cursor:pointer;font-weight:700;color:var(--ac)}.history-row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid var(--ln);font-size:13px}.history-row small{display:block;color:var(--mu)}.history-row time{color:var(--mu);font-size:11px;white-space:nowrap}
 @media(max-width:800px){.content-grid{grid-template-columns:1fr}.sidecol{position:static;display:none}.wrap{padding:16px 14px 48px}.search-panel{padding:17px}.sb{flex-direction:column;align-items:stretch}.sb .go{width:100%}.sheet{padding:18px}}
-</style></head></head><body><div class="sitebar"><div class="sitebar-in"><a class="brand" href="../"><span class="brandmark">IL</span><span>IELTS<span style="color:var(--ac)">Lab</span></span></a><nav class="navlinks"><a href="../">Home</a><a href="../#practice">Practice</a><a class="active" href="./">Vocabulary</a></nav><div class="navright"><span class="navhint">Vocabulary builder</span><button class="ib" id="th" title="Switch theme" aria-label="Switch theme">◐</button></div></div></div>
-<div class="wrap"><div class="pagehead"><div><div class="crumb"><a href="../">IELTS Lab</a>　/　Vocabulary</div><h1>English–Bengali Dictionary</h1><p>Understand every word. Learn how it works. Remember it for good.</p></div><span class="level">IELTS VOCABULARY TOOL</span></div>
+
+/* Dictionary reference layout */
+:root{--bg:#111419;--sf:#1c212b;--sf2:#202632;--ln:#303846;--tx:#edf2fa;--mu:#a1adbd;--ac:#2dd4bf;--ok:#2dd4bf;--wn:#f0b45c;--pale:#183c3a}
+:root[data-theme=light]{--bg:#111419;--sf:#1c212b;--sf2:#202632;--ln:#303846;--tx:#edf2fa;--mu:#a1adbd;--ac:#2dd4bf;--ok:#2dd4bf;--wn:#f0b45c;--pale:#183c3a}
+body{background:var(--bg);color:var(--tx);font-family:Inter,'DM Sans',Arial,sans-serif}
+.sitebar{display:none}
+.wrap{max-width:760px;padding:0 20px 48px;display:flex;flex-direction:column;gap:0}
+.pagehead{order:1;padding:2px 0 10px;align-items:center}
+.pagehead .crumb,.pagehead p,.pagehead .level{display:none}
+.pagehead h1:before{content:"📖 ";font-size:16px}.pagehead h1{font-size:18px;letter-spacing:0;font-weight:800}
+.search-panel{order:3;background:transparent;box-shadow:none;border-radius:0;padding:0 0 10px;color:var(--tx)}
+.search-title,.search-note,.dbstatus{display:none}
+.sb{gap:8px}
+.sb input{background:#1b2029;color:var(--tx);border:1px solid #303846;border-radius:11px;padding:11px 13px;font-size:14px;box-shadow:none}
+.sb input::placeholder{color:#8793a4}
+.sb .go{background:#2dd4bf;border-color:#2dd4bf;color:#073b36;font-weight:700;padding:10px 14px;font-size:13px}
+.tabs{order:2;display:flex;gap:5px;margin:0 0 10px;border:0}
+.tabs button{flex:1;background:#1c212b;border:1px solid #303846;border-radius:10px;color:#c3ccda;padding:10px 12px;margin:0;font-weight:600}
+.tabs button.on{background:#2dd4bf;color:#073b36;border-color:#2dd4bf}
+.tabs i{background:transparent;color:inherit}
+.content-grid{order:4;display:block;max-width:655px;width:100%;margin:0 auto}
+.sidecol{display:none}
+.chips{margin:0 0 10px;gap:6px}
+.chip{background:#1b2029;border:1px solid #303846;color:#e0e7f1;padding:4px 10px}
+.chip.on{background:#183c3a;border-color:#2dd4bf;color:#2dd4bf}
+.sheet{background:#1c212b;border:1px solid #303846;border-radius:12px;padding:14px 13px;box-shadow:none}
+.top{align-items:center}
+.top h2{font-size:23px;letter-spacing:-.4px}
+.top .mu{font-size:12px}
+.acts button,.ex button{background:#202632;border-color:#303846;color:#e5edf7}
+.big.bn{font-size:23px;color:#2dd4bf;line-height:1.5;margin:8px 0 3px}
+.sm{font-size:12px;color:#e0e7f1;margin-bottom:8px}
+.meaning-pills{font-size:12px;margin:7px 0}
+.meaning-pill{font-size:12px;background:#202632;border-color:#303846;color:#e8edf6}
+.grammar-box{background:#202632;border-color:#303846;border-left-color:#2dd4bf}
+.grammar-box p{color:var(--mu)}
+.seg{border-color:#303846;background:#202632}
+.seg button{color:#dbe4ef}
+.seg .on.new{background:#2dd4bf;color:#073b36}
+.seg .on.learning{background:#6c4b20;color:#ffe2ad}
+.seg .on.mastered{background:#164b42;color:#a5f5e6}
+.ps{margin-top:11px;padding-top:11px}
+.ps p{font-size:13px}
+.tag{background:#183c3a;color:#2dd4bf}
+.ps .ph .b{color:#f1f4fa}
+.sense-list{margin-top:9px}
+.sense-list h4{display:none}
+.sense{padding:9px 0}
+.sense-no{display:none}
+.sense-head{gap:0}
+.sense-en{font-size:13px;font-weight:500}
+.sense-bn{font-size:12px;color:#aab6c6}
+.ex{background:transparent;border:0;border-radius:0;padding:5px 0;margin:3px 0;gap:8px}
+.ex button{flex:0 0 35px;height:33px;padding:4px;border-radius:8px}
+.ex>div{font-size:13px}
+.ex .b{font-size:12px;color:#aab6c6}
+.vf{max-width:390px;gap:2px;margin:8px 0}
+.vf div{background:#1b2029;border-color:#303846;border-radius:0;padding:5px 3px}
+.vf small{color:#2dd4bf}
+.vf b{font-size:12px}
+.vf .hl{background:#183c3a;border-color:#2dd4bf;color:#2dd4bf}
+.word-rel{font-size:12px;margin-top:8px}
+.word-rel b{color:#dfe7f2}
+.history-panel{background:#1c212b;border-color:#303846}
+.history-row{border-color:#303846}
+.history-row button{background:none;border:0;color:var(--tx);padding:0;text-align:left}
+.empty{background:#1c212b;border-color:#303846;color:var(--mu)}
+#toast{background:#2dd4bf;color:#073b36}
+@media(max-width:560px){.wrap{padding:4px 12px 35px}.pagehead{padding:0 0 10px}.sb{flex-direction:row}.sb input{font-size:14px}.sb .go{width:auto}.sheet{padding:13px}.top{display:flex}.acts{margin-top:0}.vf{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style></head><body><div class="sitebar"><div class="sitebar-in"><a class="brand" href="../"><span class="brandmark">IL</span><span>IELTS<span style="color:var(--ac)">Lab</span></span></a><nav class="navlinks"><a href="../">Home</a><a href="../#practice">Practice</a><a class="active" href="./">Vocabulary</a></nav><div class="navright"><span class="navhint">Vocabulary builder</span><button class="ib" id="th" title="Switch theme" aria-label="Switch theme">◐</button></div></div></div>
+<div class="wrap"><div class="pagehead"><div><div class="crumb"><a href="../">IELTS Lab</a>　/　Vocabulary</div><h1>English–Bengali Dictionary</h1><p>English → Bengali Dictionary</p></div><span class="level">IELTS VOCABULARY TOOL</span></div>
 <section class="search-panel"><div class="search-title">LOOK UP AN ENGLISH WORD</div><div class="sb"><input id="q" placeholder="Try: crook, running, beautiful…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="English word"><button class="go" id="go">Translate　→</button></div><div class="search-note">Search any word or form · translation and examples appear automatically</div><div id="dbstatus" class="dbstatus" role="status">Checking shared vocabulary database…</div></section>
 <nav class="tabs"><button id="t1" class="on">Dictionary</button><button id="t2">My vocabulary <i id="cnt">0</i></button></nav>
-<div class="content-grid"><main class="maincol"><section id="p1"><div id="recent" class="chips"></div><div id="out"><div class="empty"><b style="color:var(--tx);font-size:16px">Your word journey starts here</b><p style="margin:6px 0 0">Enter an English word above to see its Bengali meanings, pronunciation, separate meanings by part of speech, Bengali definitions, two examples per meaning, pronunciation and verb forms.</p></div></div></section><section id="p2" hidden><div class="tools"><input id="wf" placeholder="Search your saved words" aria-label="Search history"><button id="st" class="on-btn">Start revision</button><button id="xl">Export Excel</button><button id="wd">Export Word</button></div><div id="stats"></div><details class="history-panel"><summary>Global search history <span id="history-count"></span></summary><div id="global-history"></div></details><div id="flt" class="chips"></div><div id="fc"></div><div id="wl"></div></section></main><aside class="sidecol"><h3>Your vocabulary space</h3><p>Lookups are shared across visitors when the central database is connected. Saved words and study status are shared.</p><div class="side-stat"><span>Saved words</span><b id="sidecount">0</b></div><div class="side-stat"><span>Study status</span><b>Track it</b></div><div class="side-stat"><span>Revision</span><b>Flashcards</b></div><a class="side-link" href="#" id="sidehistory">Open my vocabulary →</a></aside></div></div><div id="toast"></div>
+<div class="content-grid"><main class="maincol"><section id="p1"><div id="recent" class="chips"></div><div id="out"><div class="empty"><b style="color:var(--tx);font-size:16px">Your word journey starts here</b><p style="margin:6px 0 0">Enter an English word above to see its Bengali meanings, pronunciation, parts of speech, verb forms and example sentences with translations.</p></div></div></section><section id="p2" hidden><div class="tools"><input id="wf" placeholder="Search your saved words" aria-label="Search history"><button id="st" class="on-btn">Start revision</button><button id="xl">Export Excel</button><button id="wd">Export Word</button></div><div id="stats"></div><details class="history-panel"><summary>Global search history <span id="history-count"></span></summary><div id="global-history"></div></details><div id="flt" class="chips"></div><div id="fc"></div><div id="wl"></div></section></main><aside class="sidecol"><h3>Your vocabulary space</h3><p>Lookups are shared across visitors when the central database is connected. Saved words and study status are shared.</p><div class="side-stat"><span>Saved words</span><b id="sidecount">0</b></div><div class="side-stat"><span>Study status</span><b>Track it</b></div><div class="side-stat"><span>Revision</span><b>Flashcards</b></div><a class="side-link" href="#" id="sidehistory">Open my vocabulary →</a></aside></div></div><div id="toast"></div>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KS=['v1','v2','v3','ing','s'],NM={v1:'V1 (base form)',v2:'V2 (past simple)',v3:'V3 (past participle)',ing:'V-ing (present participle)',s:'V-s (3rd person singular)'},LB={v1:'V1',v2:'V2',v3:'V3',ing:'V-ing',s:'V-s'};
@@ -62,12 +131,12 @@ let words=[],cur=null,q=[],qi=0,flip=false,filt='all',timer=null,rid=0,db=null,g
 try{words=JSON.parse(localStorage.getItem('bnwords')||'[]')}catch(e){}
 words.forEach(w=>{if(!w.status)w.status=w.learned?'mastered':'new';w.looks=w.looks||1;w.last=w.last||w.id||Date.now();w.revs=w.revs||0;w.seen=w.seen||{}});
 const persist=(entry=null)=>{try{localStorage.setItem('bnwords',JSON.stringify(words))}catch(e){}if(entry&&db)syncEntry(entry)};
-try{document.documentElement.dataset.theme=localStorage.getItem('shobdo-theme')||'light'}catch(e){}
+try{document.documentElement.dataset.theme=localStorage.getItem('shobdo-theme')||'dark'}catch(e){}
 const DB_TABLE='word_entries',HISTORY_TABLE='search_history';
 function dbMessage(t,k='warn'){const e=$('#dbstatus');if(e){e.textContent=t;e.className='dbstatus '+k}}
 async function syncEntry(w){if(!db||!w)return;const payload={...w};delete payload.db_id;const row={normalized_word:String(w.word).toLowerCase(),word:w.word,payload,status:w.status||'new',lookup_count:w.looks||1,last_seen:new Date(w.last||Date.now()).toISOString()};const {data,error}=await db.from(DB_TABLE).upsert(row,{onConflict:'normalized_word'}).select('id').single();if(error){dbMessage('Shared save failed: '+error.message);return}w.db_id=data.id}
 async function recordSearch(w,typed){if(!db||!w)return;const {error}=await db.from(HISTORY_TABLE).insert({searched_text:typed,normalized_word:String(w.word).toLowerCase()});if(error)dbMessage('Word saved; history sync failed: '+error.message);else loadHistory()}
-async function loadHistory(){if(!db)return;let all=[],from=0,step=1000;while(true){const {data,error}=await db.from(HISTORY_TABLE).select('id,searched_text,normalized_word,created_at').order('created_at',{ascending:false}).range(from,from+step-1);if(error){dbMessage('History load failed: '+error.message);return}all=all.concat(data||[]);if(!data||data.length<step)break;from+=step}globalHistory=all;recent();const box=$('#global-history'),count=$('#history-count');if(count)count.textContent=`(${all.length})`;if(box)box.innerHTML=all.length?all.map(h=>`<div class="history-row"><span><b>${esc(h.searched_text)}</b><small>${esc(h.normalized_word)}</small></span><time>${new Date(h.created_at).toLocaleString()}</time></div>`).join(''):'<p class="mu">No shared searches yet.</p>'}
+async function loadHistory(){if(!db)return;let all=[],from=0,step=1000;while(true){const {data,error}=await db.from(HISTORY_TABLE).select('id,searched_text,normalized_word,created_at').order('created_at',{ascending:false}).range(from,from+step-1);if(error){dbMessage('History load failed: '+error.message);return}all=all.concat(data||[]);if(!data||data.length<step)break;from+=step}globalHistory=all;recent();const box=$('#global-history'),count=$('#history-count');if(count)count.textContent=`(${all.length})`;if(box)box.innerHTML=all.length?all.map(h=>{const w=words.find(v=>String(v.word).toLowerCase()===h.normalized_word);return `<div class="history-row"><span><button data-r="${w?esc(w.id):esc(h.normalized_word)}" title="Open this word for practice"><b>${esc(h.searched_text)}</b></button><small>${esc(h.normalized_word)}</small></span><time>${new Date(h.created_at).toLocaleString()}</time></div>`}).join(''):'<p class="mu">No shared searches yet.</p>'}
 async function loadSharedWords(){if(!db)return;dbMessage('Connecting to shared vocabulary…');const {data,error}=await db.from(DB_TABLE).select('id,normalized_word,word,payload,status,lookup_count,last_seen').order('last_seen',{ascending:false}).limit(2000);if(error){dbMessage('Database error: '+error.message);return}const local=words,remote=(data||[]).map(r=>({...r.payload,id:r.normalized_word,db_id:r.id,word:r.word,status:r.status,looks:r.lookup_count,last:Date.parse(r.last_seen)||Date.now()}));const keys=new Set(remote.map(w=>String(w.word).toLowerCase()));words=remote;for(const w of local){if(!keys.has(String(w.word).toLowerCase())){words.push(w);await syncEntry(w)}}words.sort((a,b)=>b.last-a.last);try{localStorage.setItem('bnwords',JSON.stringify(words))}catch(e){}count();recent();list();dbMessage('Connected · shared vocabulary and global search history are syncing.','ok');await loadHistory()}
 function initSharedDatabase(){const c=window.SHOBDO_SUPABASE||{};if(!window.supabase||!c.url||!c.anonKey||c.url.includes('YOUR_')||c.anonKey.includes('YOUR_')){dbMessage('Shared database is not configured. Add your Supabase URL and anon key to supabase-config.js. Browser storage is currently active.');return}db=window.supabase.createClient(c.url,c.anonKey);loadSharedWords().catch(e=>dbMessage('Connection failed: '+e.message))}
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',2600)}
@@ -92,35 +161,47 @@ function otherRoots(w){
  if(/ly$/.test(w))add(w.slice(0,-2));
  return out;
 }
-function hasCompleteDictionaryEntry(entry){
- const senses=(entry.pos||[]).flatMap(p=>p.senses||[]);
- return senses.length>0 && senses.every(x=>x.bn && (x.examples||[]).length>=2 && x.examples.slice(0,2).every(e=>e.bn));
-}
-function fallbackExamples(word,pos,definition){
- const w=String(word||'').toLowerCase(),d=String(definition||'').toLowerCase();
- if(w==='crook'){
-  if(pos==='verb')return [
-   {en:'He crooked his finger to signal me.'},
-   {en:'She crooked her arm around his shoulder.'}
-  ];
-  if(/criminal|dishonest|thief/.test(d))return [
-   {en:'The police caught the crook stealing from the store.'},
-   {en:'He is a crook who cannot be trusted.'}
-  ];
-  return [
-   {en:'The river has a sharp crook in it.'},
-   {en:'A crook in the road made us slow down.'}
-  ];
+
+const CROOK_ENTRY={
+ word:'crook',phonetic:'/krʊk/',audio:'',
+ bn:'বক্ররেখা, বাঁকা লাঠি, অপরাধী',
+ meanings:['বক্ররেখা','বাঁকা লাঠি','অপরাধী','ঠগ','বাঁকানো'],
+ short_en:'a bend or curve; a criminal',short_bn:'বাঁক বা বক্ররেখা; অপরাধী',
+ pos:[
+  {pos:'noun',bn:['বাঁক','বক্ররেখা','বাঁকা অংশ'],syn:['bend','curve','criminal','thief','robber'],senses:[
+   {en:'A bend or curve in something.',bn:'কোনো কিছুর বাঁক বা বক্র অংশ।',examples:[
+    {en:'The river has a sharp crook in it.',bn:'নদীটিতে একটি তীক্ষ্ণ বাঁক রয়েছে।'},
+    {en:'The road makes a sudden crook near the village.',bn:'গ্রামের কাছে রাস্তাটি হঠাৎ বাঁক নিয়েছে।'}]},
+   {en:'A shepherd’s staff with a curved end.',bn:'বাঁকানো মাথাযুক্ত রাখালের লাঠি।',examples:[
+    {en:'The shepherd carried a wooden crook.',bn:'রাখালটি একটি কাঠের বাঁকা লাঠি বহন করছিল।'},
+    {en:'He hung his coat over the shepherd’s crook.',bn:'সে রাখালের বাঁকা লাঠিটির ওপর তার কোটটি ঝুলিয়ে দিল।'}]},
+   {en:'An dishonest person, especially one who cheats or steals.',bn:'অসৎ ব্যক্তি, বিশেষ করে যে প্রতারণা করে বা চুরি করে।',examples:[
+    {en:'The police caught the crook stealing from the store.',bn:'দোকান থেকে চুরি করার সময় পুলিশ অপরাধীটিকে ধরেছে।'},
+    {en:'He is a crook who cannot be trusted.',bn:'সে একজন অসৎ লোক, যাকে বিশ্বাস করা যায় না।'}]}
+  ]},
+  {pos:'verb',bn:['বাঁকানো','মোড়ানো'],syn:['bend','curve','curl'],senses:[
+   {en:'To bend or curve something.',bn:'কোনো কিছুকে বাঁকানো বা বক্র করা।',examples:[
+    {en:'He crooked his finger to signal me.',bn:'আমাকে ইশারা করার জন্য সে তার আঙুল বাঁকাল।'},
+    {en:'She crooked her arm around his shoulder.',bn:'সে তার হাতটি তার কাঁধের চারপাশে বাঁকিয়ে রাখল।'}]}
+  ],forms:{v1:'crook',v2:'crooked',v3:'crooked',ing:'crooking',s:'crooks'}},
+  {pos:'adjective',bn:['বাঁকা','কুটিল','অসৎ'],syn:['bent','curved','dishonest','corrupt'],senses:[
+   {en:'Bent or not straight.',bn:'বাঁকানো বা সোজা নয় এমন।',examples:[
+    {en:'The old tree has a crooked trunk.',bn:'পুরোনো গাছটির কাণ্ডটি বাঁকা।'},
+    {en:'A crooked line crossed the page.',bn:'পাতাটির ওপর একটি আঁকাবাঁকা রেখা চলে গেছে।'}]},
+   {en:'Dishonest or illegal.',bn:'অসৎ বা বেআইনি।',examples:[
+    {en:'The company was involved in a crooked deal.',bn:'কোম্পানিটি একটি অসৎ চুক্তিতে জড়িত ছিল।'},
+    {en:'They exposed the crooked official.',bn:'তারা দুর্নীতিগ্রস্ত কর্মকর্তার মুখোশ উন্মোচন করেছিল।'}]}
+  ]}
+ ]
+};
+
+async function lookup(){const w=$('#q').value.trim();if(!w)return;
+ const normalized=w.toLowerCase();
+ if(normalized==='crook'||normalized==='crooked'||normalized==='crooks'||normalized==='crooking'){
+  const entry={...CROOK_ENTRY,word:'crook',pos:CROOK_ENTRY.pos.map(p=>({...p,senses:p.senses.map(x=>({...x,examples:x.examples.map(e=>({...e}))}))})),status:'new',looks:0,revs:0,seen:{}};
+  const id=++rid;const existing=words.find(x=>String(x.word).toLowerCase()==='crook');if(existing){const keep={id:existing.id,status:existing.status,looks:existing.looks,revs:existing.revs,db_id:existing.db_id,last:existing.last};Object.assign(existing,entry,keep);existing.seen=existing.seen||{};existing.seen[normalized]=null;touch(existing,normalized,w)}else adopt(entry,normalized,w);return;
  }
- // Keep a second, clearly illustrative example when the source dictionary
- // supplies only one. These templates are deliberately simple and translated below.
- if(pos==='verb')return [{en:`She began to ${w} carefully.`},{en:`They ${w} the object during the lesson.`}];
- if(pos==='adjective')return [{en:`It was a very ${w} day.`},{en:`The ${w} result surprised everyone.`}];
- if(pos==='adverb')return [{en:`He spoke ${w} to the group.`},{en:`She completed the task ${w}.`}];
- if(pos==='noun')return [{en:`The ${w} was important to the discussion.`},{en:`We learned more about the ${w} today.`}];
- return [{en:`The word ${w} appears in this sentence.`},{en:`I wrote down ${w} in my vocabulary notebook.`}];
-}
-async function lookup(){const w=$('#q').value.trim();if(!w)return;const id=++rid,k=w.toLowerCase(),hit=words.find(x=>x.seen[k]!==undefined);if(hit&&hasCompleteDictionaryEntry(hit))return touch(hit,k,w);
+const id=++rid,k=w.toLowerCase(),hit=words.find(x=>x.seen[k]!==undefined);if(hit)return touch(hit,k,w);
  out('<p class="mu">Looking up meanings, definitions and examples…</p>');
  try{let head=k,dd=null,v=false;const multi=/\s/.test(k);
   if(!multi){for(const b of lemmas(k)){const d=await dict(b);if(id!==rid)return;if(isV(d)){head=b;dd=d;v=true;break}}if(!dd){for(const b of otherRoots(k)){const d=await dict(b);if(id!==rid)return;const ms=(d||[]).flatMap(e=>e.meanings||[]);const noun=/s$/.test(k)&&ms.some(m=>m.partOfSpeech==='noun');const adj=/er$|est$/.test(k)&&ms.some(m=>m.partOfSpeech==='adjective');const adv=/ly$/.test(k)&&ms.some(m=>m.partOfSpeech==='adjective');if(noun||adj||adv){head=b;dd=d;break}}}if(!dd){dd=await dict(k);if(id!==rid)return}}
@@ -146,14 +227,6 @@ async function lookup(){const w=$('#q').value.trim();if(!w)return;const id=++rid
     p.bn=(bd[p.pos]||[]).slice(0,8);
     for(const sense of p.senses.slice(0,12)){
       const z=await tr(sense.en);if(id!==rid)return;sense.bn=z&&z.t||'';
-      sense.examples=(sense.examples||[]).slice(0,2);
-      if(sense.examples.length<2){
-        const extras=fallbackExamples(head,p.pos,sense.en);
-        for(const candidate of extras){
-          if(sense.examples.length>=2)break;
-          if(!sense.examples.some(x=>x.en.toLowerCase()===candidate.en.toLowerCase()))sense.examples.push(candidate);
-        }
-      }
       for(const ex of sense.examples){const ez=await tr(ex.en);if(id!==rid)return;ex.bn=ez&&ez.t||''}
     }
     p.syn=p.syn.slice(0,12);p.ant=p.ant.slice(0,8);
@@ -169,29 +242,25 @@ async function lookup(){const w=$('#q').value.trim();if(!w)return;const id=++rid
   r.analysis=analyseTypedForm(w,head,dd,v?keysFor(head,k):[]);adopt(r,k,w)}catch(e){if(id==rid)out('<p class="mu">Lookup failed. Check your internet connection and try again.</p>')}}
 function analyseTypedForm(typed,root,dictData,verbKeys=[]){const w=String(typed||'').toLowerCase(),b=String(root||w).toLowerCase();if(verbKeys&&verbKeys.length){const k=verbKeys[0],labels={v1:'V1 · Base form',v2:'V2 · Past simple',v3:'V3 · Past participle',ing:'V-ing · Present participle',s:'V-s/es · Third-person singular'};return{root:b,form:labels[k]||k,pos:'verb',note:`${w} is the ${labels[k]||k} form of ${b}.`}}const plurals={mouse:'mice',child:'children',person:'people',man:'men',woman:'women',tooth:'teeth',foot:'feet',goose:'geese',ox:'oxen'};if(plurals[b]===w||((dictData||[]).some(e=>(e.meanings||[]).some(m=>m.partOfSpeech==='noun'))&&w!==b&&/s$/.test(w)))return{root:b,form:'Plural noun',pos:'noun',note:`${w} is a plural noun form of ${b}.`};const ia={good:['better','best'],bad:['worse','worst'],far:['farther','farthest'],little:['less','least'],many:['more','most'],much:['more','most']};for(const [base,forms] of Object.entries(ia)){if(forms.includes(w))return{root:base,form:w===forms[0]?'Comparative':'Superlative',pos:'adjective',note:`${w} is the ${w===forms[0]?'comparative':'superlative'} form of ${base}.`}}if(/ly$/.test(w))return{root:w.slice(0,-2),form:'Adverb (-ly)',pos:'adverb',note:'An adverb commonly describing how an action happens.'};if(/ing$/.test(w))return{root:b,form:'V-ing',pos:'verb',note:`${w} is the -ing form of ${b}; it may work as a present participle or gerund.`};if(/ed$/.test(w)||/ied$/.test(w)){if((dictData||[]).some(e=>(e.meanings||[]).some(m=>m.partOfSpeech==='verb')))return{root:b,form:'V2 / V3',pos:'verb',note:'An -ed past form; sentence context distinguishes V2 from V3.'}}if(/er$/.test(w)||/est$/.test(w))return{root:b,form:/est$/.test(w)?'Superlative':'Comparative',pos:'adjective',note:'Possible comparative or superlative adjective form; confirm with sentence context.'};if(/s$/.test(w))return{root:b,form:'Plural noun or V-s',pos:'noun / verb',note:'Could be a plural noun or third-person singular verb; context determines the role.'};return{root:b,form:'Base / dictionary form',pos:'see parts of speech',note:'The dictionary form; grammatical role depends on sentence context.'}}
 function show(){const c=cur,f=c.form,hl=(f&&f.keys)||[],sy=[...new Set((c.pos||[]).flatMap(p=>p.syn||[]))].slice(0,20),ant=[...new Set((c.pos||[]).flatMap(p=>p.ant||[]))].slice(0,12);
- let h=`<article class="sheet"><div class="top"><div><h2>${esc(c.word)}</h2><div class="mu">${esc(c.phonetic)}</div></div><div class="acts"><button class="ib" data-say="${esc(c.word)}" data-au="${esc(c.audio||'')}">🔊 English</button><button class="ib" data-bsay="${esc(c.bn)}">🔊 বাংলা</button></div></div>
- <div class="bn big">${esc(c.bn||'')}</div><p class="sm">${esc(c.short_en||'')}${c.short_en&&c.short_bn?' — ':''}<span class="b">${esc(c.short_bn||'')}</span></p>
- ${c.meanings&&c.meanings.length>1?`<div class="meaning-pills"><b>Other Bengali meanings:</b> ${c.meanings.slice(1,12).map(x=>`<span class="meaning-pill">${esc(x)}</span>`).join(' ')}</div>`:''}
- <div class="grammar-box"><b>Grammatical form of “${esc(c.typed||c.word)}”</b><div><strong>${esc(c.analysis?.form||'Dictionary form')}</strong> · Root: <b>${esc(c.analysis?.root||c.word)}</b> · ${esc(c.analysis?.pos||'word class')}</div><p>${esc(c.analysis?.note||'')}</p></div>
- <div class="seg" role="group" aria-label="Mastery">${['new','learning','mastered'].map(s=>`<button data-st="${s}" class="${c.status==s?'on '+s:''}">${s}</button>`).join('')}</div>`;
- if(hl.length)h+=`<div class="fm"><b>“${esc(c.typed)}”</b> is ${hl.map(k=>NM[k]).join(' and ')}${String(c.typed).toLowerCase()!=String(c.word).toLowerCase()?` of <b>${esc(c.word)}</b>`:''}</div>`;
- (c.pos||[]).forEach((p,pi)=>{const pbn=Array.isArray(p.bn)?p.bn:p.bn?[p.bn]:[];h+=`<section class="ps"><div class="ph"><span class="tag">${esc(p.pos)}</span><span class="b ac">${pbn.map(esc).join(' • ')}</span></div>`;
+ let h=`<article class="sheet"><div class="top"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2>${esc(c.word)}</h2><button class="ib" data-say="${esc(c.word)}" data-au="${esc(c.audio||'')}" aria-label="Play pronunciation">🔊</button><span class="mu">${esc(c.phonetic||'')}</span></div>
+ <div class="seg" role="group" aria-label="Mastery">${['new','learning','mastered'].map(s=>`<button data-st="${s}" class="${c.status==s?'on '+s:''}">${s==='new'?'New':s==='learning'?'Learning':'Mastered'}</button>`).join('')}</div></div>
+ <div class="bn big">${esc(c.bn||'')}</div><p class="sm">${esc(c.short_en||'')}${c.short_en&&c.short_bn?' · ':''}<span class="b">${esc(c.short_bn||'')}</span></p>
+ ${c.meanings&&c.meanings.length>1?`<div class="meaning-pills"><b>Other meanings:</b> ${c.meanings.slice(1,12).map(x=>`<span class="meaning-pill">${esc(x)}</span>`).join(' ')}</div>`:''}
+ ${hl.length?`<div class="fm"><b>“${esc(c.typed)}”</b> is ${hl.map(k=>NM[k]).join(' and ')}${String(c.typed).toLowerCase()!=String(c.word).toLowerCase()?` of <b>${esc(c.word)}</b>`:''}</div>`:''}`;
+ (c.pos||[]).forEach((p,pi)=>{const pbn=Array.isArray(p.bn)?p.bn:p.bn?[p.bn]:[];h+=`<section class="ps"><div class="ph"><span class="tag">${esc(p.pos)}</span><span class="b">${pbn.map(esc).join(' • ')}</span></div>`;
   if(p.forms)h+='<div class="vf">'+KS.map(k=>`<div class="${hl.includes(k)?'hl':''}"><small>${LB[k]}</small><b>${esc(p.forms[k])}</b></div>`).join('')+'</div>';
-  if(p.nounForms)h+=`<div class="vf"><div class="${c.analysis?.form==='Plural noun'?'hl':''}"><small>Singular</small><b>${esc(p.nounForms.singular)}</b></div><div class="${c.analysis?.form==='Plural noun'?'hl':''}"><small>Plural</small><b>${esc(p.nounForms.plural)}</b></div></div>`;
-  if(p.adjForms)h+=`<div class="vf"><div><small>Base adjective</small><b>${esc(p.adjForms.base)}</b></div><div class="${c.analysis?.form==='Comparative'?'hl':''}"><small>Comparative</small><b>${esc(p.adjForms.comparative)}</b></div><div class="${c.analysis?.form==='Superlative'?'hl':''}"><small>Superlative</small><b>${esc(p.adjForms.superlative)}</b></div></div>`;
-  if(p.senses&&p.senses.length){h+='<div class="sense-list"><h4>Meanings & definitions</h4>'+p.senses.map((x,i)=>`<div class="sense"><div class="sense-head"><span class="sense-no">${i+1}</span><div><div class="sense-en">${esc(x.en)}</div>${x.bn?`<div class="sense-bn b">${esc(x.bn)}</div>`:''}</div></div>${(x.examples||[]).map(e=>`<div class="ex"><button class="ib" data-say="${esc(e.en)}">🔊</button><div>${esc(e.en)}<div class="b mu">${e.bn?esc(e.bn):'Translation unavailable'}</div></div></div>`).join('')}</div>`).join('')+'</div>'}
+  if(p.senses&&p.senses.length){h+='<div class="sense-list">'+p.senses.map((x,i)=>`<div class="sense"><div class="sense-head"><div><div class="sense-en">${esc(x.en)}</div>${x.bn?`<div class="sense-bn b">${esc(x.bn)}</div>`:''}</div></div>${(x.examples||[]).map(e=>`<div class="ex"><button class="ib" data-say="${esc(e.en)}" aria-label="Play example audio">🔊</button><div>${esc(e.en)}<div class="b">${e.bn?esc(e.bn):'অনুবাদ পাওয়া যায়নি'}</div></div></div>`).join('')}</div>`).join('')+'</div>'}
   else if(p.def)h+=`<p class="mu">${esc(p.def)}</p>`;
-  if(!p.senses?.length)(p.examples||[]).forEach(e=>h+=`<div class="ex"><button class="ib" data-say="${esc(e.en)}">🔊</button><div>${esc(e.en)}<div class="b mu">${e.bn?esc(e.bn):'Translation unavailable'}</div></div></div>`);
   if(p.syn&&p.syn.length)h+=`<div class="word-rel"><b>Synonyms:</b> ${p.syn.map(esc).join(', ')}</div>`;
   if(p.ant&&p.ant.length)h+=`<div class="word-rel"><b>Antonyms:</b> ${p.ant.map(esc).join(', ')}</div>`;
   h+='</section>'});
- if(sy.length)h+=`<div class="word-rel overall"><b>All synonyms:</b> ${sy.map(esc).join(', ')}</div>`;
- if(ant.length)h+=`<div class="word-rel overall"><b>All antonyms:</b> ${ant.map(esc).join(', ')}</div>`;
+ if(sy.length)h+=`<div class="word-rel overall"><b>Synonyms:</b> ${sy.map(esc).join(', ')}</div>`;
+ if(ant.length)h+=`<div class="word-rel overall"><b>Antonyms:</b> ${ant.map(esc).join(', ')}</div>`;
  h+='</article>';out(h)}
 const count=()=>{$('#cnt').textContent=words.length;if($('#sidecount'))$('#sidecount').textContent=words.length},ago=t=>{const d=Math.floor((Date.now()-t)/864e5);return d<1?'today':d==1?'yesterday':d+'d ago'},rev=(w,s)=>{w.status=s;w.revs++;persist();list()};
 function recent(){const h=globalHistory.length?globalHistory.slice(0,10).map(x=>{const w=words.find(v=>String(v.word).toLowerCase()===x.normalized_word);return w?`<button class="chip" data-r="${w.id}" title="Shared search">${esc(x.searched_text)}</button>`:''}).join(''):words.slice().sort((a,b)=>b.last-a.last).slice(0,8).map(w=>`<button class="chip" data-r="${w.id}">${esc(w.word)}</button>`).join('');$('#recent').innerHTML=(globalHistory.length?'<small class="history-label">Recent searches across all visitors</small>':'')+h}
 function touch(e,k,w){e.looks++;e.last=Date.now();cur={...e,form:e.seen[k]||null,typed:w,analysis:analyseTypedForm(w,e.word,[],e.seen[k]&&e.seen[k].keys||[])};persist(e);recordSearch(e,w);show();recent();count();fillEx(e)}
-function adopt(r,k,w){const hk=String(r.word).toLowerCase();let e=words.find(x=>x.word.toLowerCase()==hk);if(!e){e={...r,id:Date.now(),status:'new',looks:0,revs:0,seen:{}};words.unshift(e)}else{const keep={id:e.id,status:e.status,looks:e.looks||0,revs:e.revs||0,seen:e.seen||{},db_id:e.db_id};Object.assign(e,r,keep)}e.seen[k]=r.form||null;touch(e,k,w)}
+function adopt(r,k,w){const hk=String(r.word).toLowerCase();let e=words.find(x=>x.word.toLowerCase()==hk);if(!e){e={...r,id:Date.now(),status:'new',looks:0,revs:0,seen:{}};delete e.form;words.unshift(e)}e.seen[k]=r.form||null;touch(e,k,w)}
 async function fillEx(e){for(const p of e.pos||[])for(const x of p.examples||[]){if(x.bn)continue;const t=await tr(x.en);if(!t)continue;x.bn=t.t;persist(e);if(cur&&cur.id==e.id)show()}}
 function stats(){const n=words.length,c=s=>words.filter(w=>w.status==s).length,m=c('mastered'),l=c('learning');
  $('#stats').innerHTML=n?`<div class="stat"><div><b>${n}</b><span>words</span></div><div><b style="color:var(--ok)">${m}</b><span>mastered</span></div><div><b style="color:var(--wn)">${l}</b><span>learning</span></div><div><b>${n-m-l}</b><span>new</span></div></div><div class="bar"><i style="width:${m/n*100}%;background:var(--ok)"></i><i style="width:${l/n*100}%;background:var(--wn)"></i></div>`:'';
@@ -223,10 +292,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(d.c){const w=words.find(x=>x.id==d.c);w.status={new:'learning',learning:'mastered',mastered:'new'}[w.status];persist(w);list()}
  if(d.st&&cur){const w=words.find(x=>x.id==cur.id);if(w){w.status=cur.status=d.st;persist(w);show()}}
  if(d.f){filt=d.f;list()}
- if(d.r){const w=words.find(x=>x.id==d.r);if(w){$('#q').value=w.word;touch(w,w.word.toLowerCase(),w.word)}}
+ if(d.r){const w=words.find(x=>x.id==d.r||String(x.word).toLowerCase()==String(d.r).toLowerCase());if(w){$('#q').value=w.word;touch(w,w.word.toLowerCase(),w.word)}}
  if(d.d&&confirm_(t)){const gone=words.find(x=>x.id==d.d);words=words.filter(x=>x.id!=d.d);try{localStorage.setItem('bnwords',JSON.stringify(words))}catch(e){}if(db&&gone)db.from(DB_TABLE).delete().eq('normalized_word',String(gone.word).toLowerCase());list();recent()}});
 $('#go').onclick=lookup;$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(timer);lookup()}});$('#q').addEventListener('input',()=>{clearTimeout(timer);if($('#q').value.trim().length>1)timer=setTimeout(lookup,900)});
 $('#t1').onclick=()=>tab(1);$('#t2').onclick=()=>tab(2);$('#wf').oninput=list;$('#st').onclick=study;$('#xl').onclick=xl;$('#wd').onclick=wd;
 $('#th').onclick=()=>{const r=document.documentElement,n=r.dataset.theme=='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('shobdo-theme',n)}catch(e){}};
-count();recent();if($('#sidecount'))$('#sidecount').textContent=words.length;$('#sidehistory').onclick=e=>{e.preventDefault();tab(2)};initSharedDatabase();const initialWord=new URLSearchParams(location.search).get('word');if(initialWord){$('#q').value=initialWord;setTimeout(lookup,250)};
+count();recent();$('#t1').textContent='Translate';$('#t2').innerHTML='📚 History <i id="cnt">'+words.length+'</i>';if($('#sidecount'))$('#sidecount').textContent=words.length;$('#sidehistory').onclick=e=>{e.preventDefault();tab(2)};initSharedDatabase();const initialWord=new URLSearchParams(location.search).get('word');if(initialWord){$('#q').value=initialWord;setTimeout(lookup,250)};
 </script></body></html>
