@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rabby’s IELTS Practice Materials</title><meta name="theme-color" content="#0c1512">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Noto+Serif+Bengali:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c1512;--sf:#13211b;--ln:#26392f;--tx:#e9f2ed;--mu:#8ea699;--ac:#ff5a6e}
+:root[data-theme=light]{--bg:#e9f1ed;--sf:#fff;--ln:#cfdcd5;--tx:#10231b;--mu:#58705f;--ac:#d6304a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.6 "Bricolage Grotesque",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;right:-160px;top:-160px;width:440px;height:440px;border-radius:50%;background:var(--ac);opacity:.13;pointer-events:none}
+.wrap{position:relative;max-width:760px;margin:0 auto;padding:18px 18px 70px}
+.bar{display:flex;justify-content:flex-end}button{font:inherit;color:inherit;cursor:pointer;background:none;border:1px solid var(--ln);border-radius:10px;padding:6px 12px}button:hover{border-color:var(--mu)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+h1{font-size:clamp(2.3rem,9vw,4rem);line-height:1.02;font-weight:800;letter-spacing:-.03em;margin:34px 0 16px;max-width:12em}
+.lead{color:var(--mu);max-width:34em;margin:0 0 40px}
+.item{display:block;color:inherit;text-decoration:none;padding:22px 0;border-top:1px solid var(--ln)}.item:last-of-type{border-bottom:1px solid var(--ln)}
+.item h2{margin:6px 0 4px;font-size:1.6rem;font-weight:700;line-height:1.2}.item:hover h2{color:var(--ac)}.item p{margin:0;color:var(--mu);max-width:36em}
+.tag{display:inline-block;border:1px solid var(--ac);color:var(--ac);border-radius:6px;padding:0 9px;font-size:.85rem;font-style:italic}
+.bn{font-family:"Noto Serif Bengali","Nirmala UI",serif;color:var(--ac)}
+.foot{color:var(--mu);margin-top:26px;font-size:.95rem}
+</style></head><body><div class="wrap">
+<div class="bar"><button id="th" aria-label="Switch theme" title="Switch theme">◐</button></div>
+<h1>Rabby’s IELTS Practice Materials</h1>
+<p class="lead">Tools and practice sets for Listening, Reading, Writing and Speaking. Pick a material below to start.</p>
+<main id="list"></main>
+<p class="foot">New materials are added here as they are ready.</p>
+</div>
+<script>
+/* To add a new material, copy one line below and change the text and link. */
+const MATERIALS=[
+ {tag:'Vocabulary',title:'Shobdo <span class="bn">শব্দ</span>: English to Bengali dictionary',desc:'Look up any word in any form. Hear it, see example sentences and verb forms (V1, V2, V3), and build a study list you can export to Excel or Word.',href:'translator/'}
+];
+document.getElementById('list').innerHTML=MATERIALS.map(m=>`<a class="item" href="${m.href}"><span class="tag">${m.tag}</span><h2>${m.title}</h2><p>${m.desc}</p></a>`).join('');
+try{document.documentElement.dataset.theme=localStorage.getItem('shobdo-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){}
+document.getElementById('th').onclick=()=>{const r=document.documentElement,n=r.dataset.theme=='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('shobdo-theme',n)}catch(e){}};
+</script></body></html>
