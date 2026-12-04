@@ -151,8 +151,11 @@ function curatedCrook(typed){
  const meanings=['বক্ররেখা','বাঁকা লাঠি','অপরাধী','প্রতারক','বাঁকানো','অসুস্থ'];
  return {word:'crook',phonetic:'krʊk',audio:'',bn:'বক্ররেখা, বাঁকা লাঠি, অপরাধী',meanings,short_en:'a bend or curve; a dishonest person; to bend',short_bn:'বাঁক বা বক্ররেখা; অপরাধী; বাঁকানো',pos,form:null,analysis:analyseTypedForm(typed,'crook',[],[]),synonyms:['bend','curve','criminal','thief','robber']};
 }
-async function lookup(){const w=$('#q').value.trim();if(!w)return;const id=++rid,k=w.toLowerCase(),hit=words.find(x=>x.seen[k]!==undefined);if(hit)return touch(hit,k,w);
- if(k==='crook'){const entry=curatedCrook(w),existing=words.find(x=>String(x.word).toLowerCase()==='crook');if(existing){const id0=existing.id,status0=existing.status,seen0=existing.seen||{};Object.assign(existing,entry,{id:id0,status:status0,seen:seen0});existing.seen[k]=null;touch(existing,k,w)}else adopt(entry,k,w);return}
+async function lookup(){const w=$('#q').value.trim();if(!w)return;const id=++rid,k=w.toLowerCase();
+ // Always prefer the complete curated entry for “crook”, even when an older
+ // version already exists in local storage or the shared Supabase database.
+ if(k==='crook'){const entry=curatedCrook(w),existing=words.find(x=>String(x.word).toLowerCase()==='crook');if(existing){const keep={id:existing.id,status:existing.status||'new',looks:existing.looks||0,revs:existing.revs||0,last:existing.last||Date.now(),seen:existing.seen||{},db_id:existing.db_id};Object.assign(existing,entry,keep);existing.seen[k]=null;touch(existing,k,w)}else adopt(entry,k,w);return}
+ const hit=words.find(x=>x.seen[k]!==undefined);if(hit)return touch(hit,k,w);
  out('<p class="mu">Looking up meanings, definitions and examples…</p>');
  try{let head=k,dd=null,v=false;const multi=/\s/.test(k);
   if(!multi){for(const b of lemmas(k)){const d=await dict(b);if(id!==rid)return;if(isV(d)){head=b;dd=d;v=true;break}}if(!dd){for(const b of otherRoots(k)){const d=await dict(b);if(id!==rid)return;const ms=(d||[]).flatMap(e=>e.meanings||[]);const noun=/s$/.test(k)&&ms.some(m=>m.partOfSpeech==='noun');const adj=/er$|est$/.test(k)&&ms.some(m=>m.partOfSpeech==='adjective');const adv=/ly$/.test(k)&&ms.some(m=>m.partOfSpeech==='adjective');if(noun||adj||adv){head=b;dd=d;break}}}if(!dd){dd=await dict(k);if(id!==rid)return}}
@@ -244,8 +247,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(d.c){const w=words.find(x=>x.id==d.c);w.status={new:'learning',learning:'mastered',mastered:'new'}[w.status];persist(w);list()}
  if(d.st&&cur){const w=words.find(x=>x.id==cur.id);if(w){w.status=cur.status=d.st;persist(w);show()}}
  if(d.f){filt=d.f;list()}
- if(d.r){const w=words.find(x=>x.id==d.r);if(w){tab(1);$('#q').value=w.word;touch(w,w.word.toLowerCase(),w.word)}}
- if(d.gh){const w=words.find(x=>String(x.word).toLowerCase()===d.gh);tab(1);$('#q').value=d.typed||d.gh;if(w)touch(w,d.gh,d.typed||d.gh);else lookup()}
+ if(d.r){const w=words.find(x=>x.id==d.r);if(w){tab(1);$('#q').value=w.word;if(String(w.word).toLowerCase()==='crook')lookup();else touch(w,w.word.toLowerCase(),w.word)}}
+ if(d.gh){const w=words.find(x=>String(x.word).toLowerCase()===d.gh);tab(1);$('#q').value=d.typed||d.gh;if(d.gh==='crook')lookup();else if(w)touch(w,d.gh,d.typed||d.gh);else lookup()}
  if(d.d&&confirm_(t)){const gone=words.find(x=>x.id==d.d);words=words.filter(x=>x.id!=d.d);try{localStorage.setItem('bnwords',JSON.stringify(words))}catch(e){}if(db&&gone)db.from(DB_TABLE).delete().eq('normalized_word',String(gone.word).toLowerCase());list();recent()}});
 $('#go').onclick=lookup;$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(timer);lookup()}});$('#q').addEventListener('input',()=>{clearTimeout(timer);if($('#q').value.trim().length>1)timer=setTimeout(lookup,900)});
 $('#t1').onclick=()=>tab(1);$('#t2').onclick=()=>tab(2);$('#wf').oninput=list;$('#st').onclick=study;$('#xl').onclick=xl;$('#wd').onclick=wd;
