@@ -1,0 +1,4 @@
+# Supabase project configuration for the public Shobdo app.
+[functions.gemini-overview]
+# The app has no user accounts; the function validates the public publishable key itself.
+verify_jwt = false
