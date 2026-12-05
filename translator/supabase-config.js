@@ -1,8 +1,7 @@
-// Shobdo Automated Cross-Device Config (Loaded automatically by index.html on any device/IP)
-// Fill these 3 values once in your GitHub repo so every device/browser connects automatically:
-
+// Public frontend configuration. A Supabase publishable key is expected to be visible.
+// Never place a Supabase secret/service-role key or Gemini API key in this file.
 window.SHOBDO_SUPABASE_CONFIG = {
-  url: "", https://kxwmyaeitaouodciwokx.supabase.co"
-  anonKey: "", sb_publishable_0rl1lv_MEGRtVGaXH2NK8Q_Vd2KoBNR
-  spaceId: "shobdo_words" // Keep the same personal ID so all devices share one database
+  url: "https://oonajemjknatwijrmxuz.supabase.co",
+  anonKey: "sb_publishable_kiyoyqhWIsrin9fMghrQHA_-pdePWXy",
+  spaceId: "rabby-ielts-public"
 };

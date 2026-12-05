@@ -9,7 +9,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
   --bg:#091316;
@@ -586,10 +585,9 @@ textarea{resize:vertical}
       </div>
     </div>
     <div class="hdr-actions">
-      <span class="status-badge" id="aiStatus" title="Gemini AI status"><span class="dot"></span><span id="aiStatusTxt">AI Ready</span></span>
+      <span class="status-badge" id="aiStatus" title="Gemini runs through a server-side proxy"><span class="dot"></span><span id="aiStatusTxt">AI Secure Server</span></span>
       <span class="status-badge" id="dbStatus" title="Cross-device Cloud DB sync status"><span class="dot"></span><span id="dbStatusTxt">DB Not Connected</span></span>
-      <button class="ib" id="dbBtn" title="Configure Supabase Cloud DB for any device/IP">☁ Cloud DB</button>
-      <button class="ib" id="keyBtn" title="Change or test Gemini API key">🔑 AI Key</button>
+      <button class="ib" id="dbBtn" title="Refresh the shared public cloud history">↻ Sync Now</button>
       <button class="ib" id="th" title="Switch theme" aria-label="Switch theme">◐</button>
     </div>
   </header>
@@ -618,6 +616,7 @@ textarea{resize:vertical}
 
   <!-- HISTORY TAB -->
   <section id="p2" hidden>
+    <p class="mu" style="margin:0 0 12px">🌐 Public shared history: words saved here are visible to everyone who uses this dictionary.</p>
     <div class="tools">
       <input id="wf" placeholder="Search saved words, Bengali meanings, or synonyms…" aria-label="Search history">
       <select id="srt" aria-label="Sort words">
@@ -641,34 +640,7 @@ textarea{resize:vertical}
   </section>
 </div>
 
-<!-- SUPABASE CLOUD SYNC MODAL -->
-<div class="modal-bg" id="dbModal" role="dialog" aria-modal="true" aria-labelledby="dbModalTitle">
-  <div class="modal-card">
-    <div class="row">
-      <h3 id="dbModalTitle">☁ Cross-Device Database Sync</h3>
-      <span class="sp"></span>
-      <button class="ib" id="dbClose">✕</button>
-    </div>
-    <p class="mu" style="margin:4px 0 10px">Connect your Supabase project once to automatically sync all saved words across every device, browser, and IP address in one database.</p>
-    <label class="modal-lbl" for="sbUrl">Supabase Project URL</label>
-    <input class="modal-input" id="sbUrl" placeholder="https://your-project-id.supabase.co">
-    <label class="modal-lbl" for="sbKey">Supabase Anon Public Key</label>
-    <input class="modal-input" id="sbKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
-    <label class="modal-lbl" for="sbEmail">Supabase account email</label>
-    <input class="modal-input" id="sbEmail" type="email" autocomplete="username" placeholder="Your account email">
-    <label class="modal-lbl" for="sbPassword">Supabase account password</label>
-    <input class="modal-input" id="sbPassword" type="password" autocomplete="current-password" placeholder="Your account password">
-    <label class="modal-lbl" for="sbSpace">Sync space label (optional)</label>
-    <input class="modal-input" id="sbSpace" placeholder="e.g. rabby-ielts-2026 (same Supabase account on all devices)">
-    <div class="row" style="margin-top:10px">
-      <button class="go" id="sbSave">Save & Sync Now</button>
-      <button id="sbClear">Disconnect</button>
-      <span class="sp"></span>
-      <span class="mu" id="sbMsg"></span>
-    </div>
-  </div>
-</div>
-
+<!-- Public shared cloud database: no accounts or sign-in required. -->
 <div id="toast"></div>
 
 <script src="supabase-config.js"></script>
@@ -676,23 +648,15 @@ textarea{resize:vertical}
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* --- EMBEDDED GEMINI API KEY & STATUS --- */
-const DEFAULT_GEMINI_KEY = '';
-const GEMINI_KEY_STORAGE = 'shobdo_gemini_key_override';
+/* --- PUBLIC SHOBDO CLOUD DATABASE (NO LOGIN / SHARED HISTORY) --- */
+const REPO_SB_CFG = window.SHOBDO_SUPABASE_CONFIG || {};
+const EMBEDDED_SUPABASE_URL = String(REPO_SB_CFG.url || '').trim().replace(/\/+$/, '');
+const EMBEDDED_SUPABASE_ANON_KEY = String(REPO_SB_CFG.anonKey || '').trim();
+const EMBEDDED_SYNC_SPACE = String(REPO_SB_CFG.spaceId || 'rabby-ielts-public').trim();
 
-function getGeminiKey() {
-  try {
-    const ov = localStorage.getItem(GEMINI_KEY_STORAGE);
-    return (ov && ov.trim()) || DEFAULT_GEMINI_KEY;
-  } catch (e) {
-    return DEFAULT_GEMINI_KEY;
-  }
-}
-function setGeminiKey(k) {
-  try {
-    if (k && k.trim()) localStorage.setItem(GEMINI_KEY_STORAGE, k.trim());
-    else localStorage.setItem(GEMINI_KEY_STORAGE, DEFAULT_GEMINI_KEY);
-  } catch (e) {}
+function getSupabaseCfg() {
+  if (!EMBEDDED_SUPABASE_URL || !EMBEDDED_SUPABASE_ANON_KEY) return null;
+  return { url: EMBEDDED_SUPABASE_URL, key: EMBEDDED_SUPABASE_ANON_KEY, space: EMBEDDED_SYNC_SPACE };
 }
 
 function setAiIndicator(state, text) {
@@ -701,80 +665,6 @@ function setAiIndicator(state, text) {
   if (!el || !tx) return;
   el.className = 'status-badge' + (state === 'ok' ? ' ok' : state === 'err' ? ' err' : state === 'warn' ? ' warn' : '');
   tx.textContent = text;
-}
-
-/* --- SUPABASE CLOUD SYNC CONFIGURATION (ANY IP / ANY DEVICE) --- */
-// Loaded automatically from supabase-config.js in your GitHub repo (zero setup on any device/IP)
-const REPO_SB_CFG = window.SHOBDO_SUPABASE_CONFIG || {};
-const EMBEDDED_SUPABASE_URL = REPO_SB_CFG.url || '';
-const EMBEDDED_SUPABASE_ANON_KEY = REPO_SB_CFG.anonKey || '';
-const EMBEDDED_SYNC_SPACE = REPO_SB_CFG.spaceId || 'rabby-ielts-2026';
-
-const SB_CFG_KEY = 'shobdo_supabase_cfg_v1';
-
-function getSupabaseCfg() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(SB_CFG_KEY) || 'null');
-    if (saved && saved.url && saved.key) {
-      return {
-        url: String(saved.url).trim().replace(/\/+$/, ''),
-        key: String(saved.key).trim(),
-        space: String(saved.space || EMBEDDED_SYNC_SPACE).trim() || EMBEDDED_SYNC_SPACE
-      };
-    }
-  } catch (e) {}
-  if (EMBEDDED_SUPABASE_URL && EMBEDDED_SUPABASE_ANON_KEY) {
-    return {
-      url: EMBEDDED_SUPABASE_URL.trim().replace(/\/+$/, ''),
-      key: EMBEDDED_SUPABASE_ANON_KEY.trim(),
-      space: EMBEDDED_SYNC_SPACE
-    };
-  }
-  return null;
-}
-
-function setSupabaseCfg(url, key, space) {
-  try {
-    if (url && key) {
-      localStorage.setItem(SB_CFG_KEY, JSON.stringify({
-        url: url.trim().replace(/\/+$/, ''),
-        key: key.trim(),
-        space: (space || EMBEDDED_SYNC_SPACE).trim() || EMBEDDED_SYNC_SPACE
-      }));
-    } else {
-      localStorage.removeItem(SB_CFG_KEY);
-    }
-  } catch (e) {}
-}
-
-let sbClient = null;
-let sbUser = null;
-function initSupabaseClient() {
-  const cfg = getSupabaseCfg();
-  if (!cfg || !window.supabase?.createClient) return null;
-  if (!sbClient) sbClient = window.supabase.createClient(cfg.url, cfg.key);
-  return sbClient;
-}
-async function signInCloud(email, password) {
-  const client = initSupabaseClient();
-  if (!client) throw new Error('Check Supabase URL and anon key.');
-  const {data, error} = await client.auth.signInWithPassword({email, password});
-  if (error) throw error;
-  sbUser = data.user;
-  return sbUser;
-}
-async function currentCloudUser() {
-  const client = initSupabaseClient();
-  if (!client) return null;
-  const {data, error} = await client.auth.getUser();
-  if (error) return null;
-  sbUser = data.user;
-  return sbUser;
-}
-async function signOutCloud() {
-  const client = initSupabaseClient();
-  if (client) await client.auth.signOut();
-  sbUser = null;
 }
 
 function setDbIndicator(state, text) {
@@ -787,14 +677,9 @@ function setDbIndicator(state, text) {
 
 async function sbRequest(path, options = {}) {
   const cfg = getSupabaseCfg();
-  if (!cfg) return null;
-  const client = initSupabaseClient();
-  const {data: sessionData} = client ? await client.auth.getSession() : {data:{session:null}};
-  const accessToken = sessionData?.session?.access_token;
-  if (!accessToken) throw new Error('Please sign in to your Supabase account first.');
+  if (!cfg) throw new Error('Supabase public configuration is missing');
   const headers = {
     'apikey': cfg.key,
-    'Authorization': 'Bearer ' + accessToken,
     'Content-Type': 'application/json',
     ...(options.headers || {})
   };
@@ -805,7 +690,7 @@ async function sbRequest(path, options = {}) {
   });
   if (!resp.ok) {
     const msg = await resp.text().catch(() => resp.statusText);
-    throw new Error(`HTTP ${resp.status}: ${msg}`);
+    throw new Error(`HTTP ${resp.status}: ${msg.slice(0, 220)}`);
   }
   const text = await resp.text();
   return text ? JSON.parse(text) : null;
@@ -815,68 +700,58 @@ async function pushWordToCloud(entry) {
   const cfg = getSupabaseCfg();
   if (!cfg || !entry || !entry.word) return;
   try {
-    setDbIndicator('warn', 'Syncing…');
+    setDbIndicator('warn', 'Saving to cloud…');
     const cleanWord = String(entry.word).toLowerCase().trim();
     const payload = {
-      user_id: sbUser?.id || (await currentCloudUser())?.id,
       space_id: cfg.space,
       word_key: cleanWord,
-      word: entry.word,
+      word: String(entry.word).slice(0, 100),
       status: entry.status || 'new',
-      looks: entry.looks || 1,
-      revs: entry.revs || 0,
-      last_seen: entry.last || Date.now(),
+      looks: Math.max(1, Number(entry.looks || 1)),
+      revs: Math.max(0, Number(entry.revs || 0)),
+      last_seen: Number(entry.last || Date.now()),
       data: entry,
       updated_at: new Date().toISOString()
     };
-    await sbRequest('shobdo_words?on_conflict=user_id,space_id,word_key', {
+    await sbRequest('shobdo_words?on_conflict=space_id,word_key', {
       method: 'POST',
       headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
       body: payload
     });
     setDbIndicator('ok', `DB Connected (${words.length})`);
   } catch (e) {
-    setDbIndicator('err', 'Sync Error');
+    setDbIndicator('err', 'Cloud Save Failed');
+    console.warn('Shobdo public cloud save failed:', e);
   }
 }
 
-async function deleteWordFromCloud(wordText) {
-  const cfg = getSupabaseCfg();
-  if (!cfg || !wordText) return;
-  try {
-    const cleanWord = String(wordText).toLowerCase().trim();
-    await sbRequest(
-      `shobdo_words?user_id=eq.${encodeURIComponent((await currentCloudUser()).id)}&space_id=eq.${encodeURIComponent(cfg.space)}&word_key=eq.${encodeURIComponent(cleanWord)}`,
-      { method: 'DELETE' }
-    );
-    setDbIndicator('ok', `DB Connected (${words.length})`);
-  } catch (e) {
-    setDbIndicator('err', 'Sync Error');
-  }
-}
-
+let cloudSyncBusy = false;
 async function syncAllWithCloud(silent = false) {
   const cfg = getSupabaseCfg();
   if (!cfg) {
-    setDbIndicator('err', 'DB Not Connected');
+    setDbIndicator('err', 'DB Config Missing');
     return false;
   }
+  if (cloudSyncBusy) return false;
+  cloudSyncBusy = true;
   try {
-    const user = await currentCloudUser();
-    if (!user) throw new Error('Sign in required. Open Cloud DB and sign in.');
-    setDbIndicator('warn', 'Syncing…');
+    setDbIndicator('warn', 'Checking database…');
     const rows = await sbRequest(
-      `shobdo_words?user_id=eq.${encodeURIComponent((await currentCloudUser()).id)}&space_id=eq.${encodeURIComponent(cfg.space)}&select=word_key,data,last_seen,looks,revs,status&order=last_seen.desc`
+      `shobdo_words?space_id=eq.${encodeURIComponent(cfg.space)}&select=word_key,data,last_seen,looks,revs,status&order=last_seen.desc&limit=1000`
     );
     const byKey = new Map();
-    words.forEach(w => byKey.set(String(w.word).toLowerCase().trim(), w));
+    words.forEach(w => {
+      if (w && w.word) byKey.set(String(w.word).toLowerCase().trim(), w);
+    });
 
-    const toUpload = [];
+    const localOnly = [];
+    const localUpdates = [];
     let mergedCount = 0;
-
+    const remoteKeys = new Set();
     (rows || []).forEach(r => {
       const k = String(r.word_key || '').toLowerCase().trim();
-      if (!k || !r.data) return;
+      if (!k || !r.data || typeof r.data !== 'object') return;
+      remoteKeys.add(k);
       const remote = r.data;
       const local = byKey.get(k);
       if (!local) {
@@ -888,61 +763,74 @@ async function syncAllWithCloud(silent = false) {
         const localLast = Number(local.last || 0);
         const mergedMy = [...(local.my || [])];
         (remote.my || []).forEach(rm => {
-          if (!mergedMy.some(lm => lm.en === rm.en)) mergedMy.push(rm);
+          if (rm && !mergedMy.some(lm => lm.en === rm.en)) mergedMy.push(rm);
         });
         if (remoteLast > localLast) {
           Object.assign(local, remote, {
-            looks: Math.max(local.looks || 1, remote.looks || 1),
-            revs: Math.max(local.revs || 0, remote.revs || 0),
+            looks: Math.max(Number(local.looks || 1), Number(remote.looks || 1)),
+            revs: Math.max(Number(local.revs || 0), Number(remote.revs || 0)),
             my: mergedMy
           });
           mergedCount++;
         } else {
-          local.looks = Math.max(local.looks || 1, remote.looks || 1);
-          local.revs = Math.max(local.revs || 0, remote.revs || 0);
+          local.looks = Math.max(Number(local.looks || 1), Number(remote.looks || 1));
+          local.revs = Math.max(Number(local.revs || 0), Number(remote.revs || 0));
           local.my = mergedMy;
+          if (localLast > remoteLast) {
+            localUpdates.push({
+              space_id: cfg.space, word_key: k, word: String(local.word).slice(0, 100),
+              status: local.status || 'new', looks: Math.max(1, Number(local.looks || 1)),
+              revs: Math.max(0, Number(local.revs || 0)), last_seen: localLast,
+              data: local, updated_at: new Date().toISOString()
+            });
+          }
         }
       }
     });
 
-    const remoteKeys = new Set((rows || []).map(r => String(r.word_key || '').toLowerCase().trim()));
     words.forEach(w => {
-      const k = String(w.word).toLowerCase().trim();
-      if (!remoteKeys.has(k)) {
-        toUpload.push({
-          user_id: user.id,
+      const k = String(w.word || '').toLowerCase().trim();
+      if (k && !remoteKeys.has(k)) {
+        localOnly.push({
           space_id: cfg.space,
           word_key: k,
-          word: w.word,
+          word: String(w.word).slice(0, 100),
           status: w.status || 'new',
-          looks: w.looks || 1,
-          revs: w.revs || 0,
-          last_seen: w.last || Date.now(),
+          looks: Math.max(1, Number(w.looks || 1)),
+          revs: Math.max(0, Number(w.revs || 0)),
+          last_seen: Number(w.last || Date.now()),
           data: w,
           updated_at: new Date().toISOString()
         });
       }
     });
 
-    if (toUpload.length) {
-      await sbRequest('shobdo_words?on_conflict=user_id,space_id,word_key', {
-        method: 'POST',
-        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
-        body: toUpload
-      });
+    const upserts = localOnly.concat(localUpdates);
+    if (upserts.length) {
+      // Chunk large local histories to avoid oversized requests.
+      for (let i = 0; i < upserts.length; i += 100) {
+        await sbRequest('shobdo_words?on_conflict=space_id,word_key', {
+          method: 'POST',
+          headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+          body: upserts.slice(i, i + 100)
+        });
+      }
     }
 
     persist(false);
     count();
     recent();
     if (!$('#p2').hidden) list();
-    setDbIndicator('ok', `DB Connected (${words.length})`);
-    if (!silent) toast(`Synced ${words.length} words with cloud database`);
+    setDbIndicator('ok', `DB Connected (${Math.max((rows || []).length, words.length)})`);
+    if (!silent) toast(`Shared history synced · ${words.length} words on this device`);
     return true;
   } catch (e) {
-    setDbIndicator('err', 'DB Offline');
-    if (!silent) toast('Cloud DB sync failed: ' + (e.message || 'Check URL/key/table'));
+    setDbIndicator('err', 'DB Connection Failed');
+    console.warn('Shobdo public cloud sync failed:', e);
+    if (!silent) toast('Cloud DB sync failed: ' + (e.message || 'Check SQL setup / network'));
     return false;
+  } finally {
+    cloudSyncBusy = false;
   }
 }
 
@@ -1156,86 +1044,42 @@ async function tr(t) {
   }
 }
 
-/* Gemini API AI Overview style explanation for any word (English-only AI Overview box) */
+/* Gemini AI is called through a Supabase Edge Function. The Gemini key stays server-side. */
 async function fetchGeminiOverview(word) {
-  const apiKey = getGeminiKey();
-  if (!apiKey || !word) {
-    setAiIndicator('err', 'AI Key Missing');
-    return {data: null, error: 'No Gemini API key configured'};
+  const cfg = getSupabaseCfg();
+  if (!word || !cfg) {
+    setAiIndicator('err', 'AI Server Not Configured');
+    return {data: null, error: 'Cloud configuration is missing'};
   }
-  const capW = word.charAt(0).toUpperCase() + word.slice(1);
-  const models = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-2.0-flash'];
-  let lastError = '';
-
   setAiIndicator('warn', 'AI Checking…');
-
-  for (const model of models) {
-    try {
-      const resp = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=` + encodeURIComponent(apiKey),
-        {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({
-            contents: [{
-              parts: [{
-                text: `Write a natural, clear AI Overview dictionary entry for the word "${word}" in English only.
-Return ONLY valid JSON with this exact format:
-{
-  "overview": "${capW} (<part of speech>) means <clear, natural summary of primary and secondary meanings>.",
-  "meanings": [
-    {"label": "<Category label such as Physical, Figurative, Core, or General>", "definition": "<Clear, specific definition>"}
-  ]
-}
-Rules:
-- Match the exact style of an AI Overview dictionary summary for "${word}".
-- Provide 2 to 3 distinct, specific items under "meanings".
-- Write naturally in plain English without meta-talk or generic templates.`
-              }]
-            }],
-            generationConfig: {
-              responseMimeType: 'application/json',
-              temperature: 0.25
-            }
-          })
-        }
-      );
-
-      if (!resp.ok) {
-        let msg = `HTTP ${resp.status}`;
-        try {
-          const errJson = await resp.json();
-          if (errJson?.error?.message) msg = errJson.error.message;
-        } catch (e) {}
-        lastError = msg;
-        continue;
-      }
-
-      const data = await resp.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      const cleanJson = rawText.replace(/^```(?:json)?\s*|\s*```$/g, '').trim();
-      const parsed = JSON.parse(cleanJson);
-      if (parsed && typeof parsed === 'object') {
-        const overview = String(parsed.overview || '').trim();
-        const meanings = Array.isArray(parsed.meanings)
-          ? parsed.meanings.slice(0, 4).map(m => ({
-              label: String(m.label || '').trim(),
-              definition: String(m.definition || '').trim()
-            })).filter(m => m.definition)
-          : [];
-        if (overview || meanings.length) {
-          setAiIndicator('ok', `AI Working (${model})`);
-          return {data: {overview, meanings, model}, error: ''};
-        }
-      }
-      lastError = 'Empty AI response';
-    } catch (e) {
-      lastError = e?.message || 'Request failed';
-    }
+  try {
+    const resp = await fetch(cfg.url + '/functions/v1/gemini-overview', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': cfg.key,
+      },
+      body: JSON.stringify({word: String(word).trim()})
+    });
+    const bodyText = await resp.text();
+    let payload = {};
+    try { payload = bodyText ? JSON.parse(bodyText) : {}; } catch (e) {}
+    if (!resp.ok) throw new Error(payload.error || payload.message || `AI server HTTP ${resp.status}`);
+    const overview = String(payload.overview || '').trim();
+    const meanings = Array.isArray(payload.meanings)
+      ? payload.meanings.slice(0, 4).map(m => ({
+          label: String(m.label || '').trim(),
+          definition: String(m.definition || '').trim()
+        })).filter(m => m.definition)
+      : [];
+    if (!overview && !meanings.length) throw new Error('Empty AI response');
+    const model = String(payload.model || 'Gemini');
+    setAiIndicator('ok', `AI Working (${model})`);
+    return {data: {overview, meanings, model}, error: ''};
+  } catch (e) {
+    setAiIndicator('err', 'AI Server Error');
+    return {data: null, error: e?.message || 'Gemini request failed'};
   }
-
-  setAiIndicator('err', 'AI Not Working');
-  return {data: null, error: lastError || 'Gemini request failed'};
 }
 
 async function glossWordBn(term) {
@@ -2144,7 +1988,6 @@ function list() {
           <button class="ib" data-say="${esc(w.word)}" data-au="${esc(w.audio || '')}" title="Pronounce">🔊</button>
           <span class="sp"></span>
           <button class="st" data-c="${w.id}" data-s="${w.status}" title="Tap to change mastery">${esc(w.status)}</button>
-          <button class="ib" data-d="${w.id}" title="Delete">🗑</button>
         </div>
 
         <div class="b hist-bn-main">${esc(bn34 || '—')}</div>
@@ -2452,14 +2295,6 @@ document.addEventListener('click', e => {
       scrollTo(0, 0);
     }
   }
-  if (d.d && confirm_(t)) {
-    const target = words.find(x => x.id === +d.d);
-    words = words.filter(x => x.id !== +d.d);
-    persist(null);
-    if (target) deleteWordFromCloud(target.word);
-    list();
-    recent();
-  }
 });
 
 document.addEventListener('keydown', e => {
@@ -2469,86 +2304,10 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowLeft') { qi = (qi - 1 + q.length) % q.length; flip = false; card(); }
 });
 
-/* AI Key button & status click */
-const openKeyPrompt = async () => {
-  const current = getGeminiKey();
-  const next = prompt(
-    'Gemini API key (leave blank to restore the built-in key):',
-    current
-  );
-  if (next === null) return;
-  setGeminiKey(next);
-  toast('Testing Gemini API key…');
-  const test = await fetchGeminiOverview('test');
-  if (test?.data) {
-    toast('Gemini AI is working (' + test.data.model + ')');
-  } else {
-    toast('Gemini AI failed: ' + (test?.error || 'Check API key'));
-  }
-  if (cur) {
-    const entry = words.find(x => x.id === cur.id);
-    if (entry) {
-      entry.aiOverview = null;
-      entry.aiError = '';
-      entry.enriched = false;
-      enrich(entry);
-    }
-  }
-};
-$('#keyBtn').onclick = openKeyPrompt;
-$('#aiStatus').onclick = openKeyPrompt;
-
-/* Cloud DB Modal handlers */
-const openDbModal = () => {
-  const cfg = getSupabaseCfg();
-  $('#sbUrl').value = cfg?.url || '';
-  $('#sbKey').value = cfg?.key || '';
-  $('#sbSpace').value = cfg?.space || EMBEDDED_SYNC_SPACE;
-  $('#sbMsg').textContent = '';
-  $('#dbModal').classList.add('open');
-};
-$('#dbBtn').onclick = openDbModal;
-$('#dbStatus').onclick = openDbModal;
-$('#dbClose').onclick = () => $('#dbModal').classList.remove('open');
-$('#dbModal').onclick = e => {
-  if (e.target === $('#dbModal')) $('#dbModal').classList.remove('open');
-};
-$('#sbSave').onclick = async () => {
-  const url = $('#sbUrl').value.trim();
-  const key = $('#sbKey').value.trim();
-  const space = $('#sbSpace').value.trim() || EMBEDDED_SYNC_SPACE;
-  const email = $('#sbEmail').value.trim();
-  const password = $('#sbPassword').value;
-  if (!url || !key || !email || !password) {
-    $('#sbMsg').textContent = 'Enter project URL, anon key, email and password.';
-    return;
-  }
-  setSupabaseCfg(url, key, space);
-  sbClient = null;
-  $('#sbMsg').textContent = 'Signing in & syncing…';
-  try {
-    await signInCloud(email, password);
-    const ok = await syncAllWithCloud(false);
-    if (ok) $('#dbModal').classList.remove('open');
-    else $('#sbMsg').textContent = 'Sync failed. Check SQL setup and account.';
-  } catch (e) {
-    $('#sbMsg').textContent = e.message || 'Sign-in failed. Create the account in Supabase Authentication first.';
-  }
-};
-$('#sbClear').onclick = async () => {
-  await signOutCloud().catch(()=>{});
-  setSupabaseCfg('', '', '');
-  sbClient = null;
-  setDbIndicator('err', 'DB Not Connected');
-  $('#sbUrl').value = '';
-  $('#sbKey').value = '';
-  $('#sbMsg').textContent = 'Disconnected.';
-  toast('Cloud DB disconnected');
-};
-$('#syncNowBtn').onclick = () => {
-  if (!getSupabaseCfg()) return openDbModal();
-  syncAllWithCloud(false);
-};
+/* Public cloud controls: no accounts, passwords, or per-device setup. */
+$('#dbBtn').onclick = () => syncAllWithCloud(false);
+$('#dbStatus').onclick = () => syncAllWithCloud(false);
+$('#syncNowBtn').onclick = () => syncAllWithCloud(false);
 
 $('#go').onclick = () => { clearTimeout(timer); lookup(); };
 $('#clr').onclick = () => {
@@ -2616,14 +2375,21 @@ $('#th').onclick = () => {
 
 count();
 recent();
+setDbIndicator('warn', 'Checking database…');
+setAiIndicator('warn', 'AI Secure Server');
 if (getSupabaseCfg()) {
-  currentCloudUser().then(user => {
-    if (user) syncAllWithCloud(true);
-    else setDbIndicator('warn', 'Sign in required');
-  });
+  syncAllWithCloud(true);
 } else {
-  setDbIndicator('err', 'DB Not Connected');
+  setDbIndicator('err', 'DB Config Missing');
 }
+// Keep every visitor's copy aligned with the one public dictionary.
+window.addEventListener('focus', () => syncAllWithCloud(true));
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) syncAllWithCloud(true);
+});
+setInterval(() => {
+  if (!document.hidden) syncAllWithCloud(true);
+}, 60000);
 </script>
 </body>
 </html>
