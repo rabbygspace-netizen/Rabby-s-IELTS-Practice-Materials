@@ -81,6 +81,15 @@ h1{font:700 clamp(2.5rem,6vw,4.4rem)/1.04 var(--disp);letter-spacing:-.025em;mar
 .d-ex{padding:12px 14px;border-radius:14px;background:var(--g);border-left:3px solid var(--ac2);font-size:.95rem}
 .d-ex .bn{display:block;color:var(--mu);margin-top:4px;font-size:.92rem}
 
+/* Paraphraser section */
+.pp{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;padding:34px;border-radius:28px}
+.pp .modes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0;list-style:none}
+.pp .modes li{padding:5px 12px;border-radius:999px;font-size:.85rem;font-weight:600;color:var(--mu);border:1px solid var(--gb);background:var(--g)}
+.pp .modes li.on{color:#fff;background:var(--grad);border-color:transparent}
+.pp-ex{display:grid;gap:10px}
+.pp-ex div{padding:14px 16px;border-radius:16px;background:var(--g);border:1px solid var(--gb);font-size:.97rem}
+.pp-ex small{display:block;color:var(--mu);font-weight:700;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.pp-ex .after{border-left:3px solid var(--ac)}
 /* Sections */
 section{padding:34px 0}
 .sh{margin:0 0 6px;font:700 clamp(1.7rem,3.4vw,2.2rem)/1.15 var(--disp);letter-spacing:-.015em}
@@ -104,7 +113,7 @@ a.sk:hover{background:var(--g2)}
 .m:hover .open svg{transform:translateX(3px)}
 footer{padding:36px 0 56px;color:var(--mu);font-size:.92rem;border-top:1px solid var(--gb);margin-top:28px}
 
-@media(max-width:900px){.hero{grid-template-columns:1fr;gap:36px;padding-top:44px}.skills{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.pp{grid-template-columns:1fr;padding:24px}.hero{grid-template-columns:1fr;gap:36px;padding-top:44px}.skills{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.links{display:none}.tbtn{margin-left:auto}.grid{grid-template-columns:1fr}.btn{flex:1;justify-content:center}.demo{padding:20px}.d-bn{font-size:1.45rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
@@ -113,7 +122,7 @@ footer{padding:36px 0 56px;color:var(--mu);font-size:.92rem;border-top:1px solid
 <header class="nav">
   <div class="nav-in glass">
     <a class="logo" href="./" aria-label="Rabby’s IELTS home"><span class="mark">R</span>Rabby’s IELTS</a>
-    <nav class="links" aria-label="Sections"><a href="#skills">Skills</a><a href="#materials">Materials</a></nav>
+    <nav class="links" aria-label="Sections"><a href="#skills">Skills</a><a href="#paraphraser">Paraphraser</a><a href="#materials">Materials</a></nav>
     <button class="tbtn" id="th" aria-label="Switch theme" title="Switch theme">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
     </button>
@@ -149,6 +158,21 @@ footer{padding:36px 0 56px;color:var(--mu);font-size:.92rem;border-top:1px solid
     <div class="skills" id="skills-grid"></div>
   </section>
 
+  <section id="paraphraser">
+    <div class="pp glass">
+      <div>
+        <h2 class="sh">Rabby’s Advanced Paraphrasing Tool</h2>
+        <p class="ss">Rewrite any sentence or paragraph in a new style. Choose a mode, set how many words change, and get a fresh version in seconds.</p>
+        <ul class="modes" aria-label="Available modes"><li class="on">Standard</li><li>Fluency</li><li>Formal</li><li>Academic</li><li>Simple</li><li>Creative</li><li>Expand</li><li>Shorten</li><li>IELTS Band 8</li><li>Compound</li><li>Complex</li><li>Compound-Complex</li></ul>
+        <a class="btn pri" href="paraphraser/">Open the paraphraser</a>
+      </div>
+      <div class="pp-ex" aria-hidden="true">
+        <div><small>Original</small>They are doing sport things.</div>
+        <div class="after"><small>Academic</small>They are carrying out athletic activities.</div>
+      </div>
+    </div>
+  </section>
+
   <section id="materials">
     <h2 class="sh">Materials</h2>
     <p class="ss">Pick a material to start.</p>
@@ -163,6 +187,7 @@ footer{padding:36px 0 56px;color:var(--mu);font-size:.92rem;border-top:1px solid
    Use tag 'Listening', 'Reading', 'Writing' or 'Speaking' to count it under that skill. */
 const MATERIALS=[
  {tag:'Vocabulary',title:'Shobdo <span class="bn">শব্দ</span>: English to Bengali dictionary',desc:'Look up any word in any form. Hear it, see example sentences and verb forms (V1, V2, V3), and build a study list you can export to Excel or Word.',href:'translator/'},
+ {tag:'Writing',title:'Rabby’s Advanced Paraphrasing Tool',desc:'Free online AI paraphraser with Standard, Formal, Academic, Simple, Creative, Expand, Shorten, IELTS Band 8, Compound and Complex sentence modes. Switch to your own ChatGPT or Gemini key, or use it offline.',href:'paraphraser/'},
  {tag:'Vocabulary',title:'IELTS 7.5 · 40-Day Calendar',desc:'Study 1,200 IELTS words over 40 days with 30 words per day, Bengali meanings, British-accent pronunciation, and progress tracking.',href:'ielts-1200/'}
 ];
 const ARROW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
