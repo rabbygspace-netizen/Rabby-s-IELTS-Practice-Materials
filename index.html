@@ -1,33 +1,185 @@
-<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rabby’s IELTS Practice Materials</title><meta name="theme-color" content="#0c1512">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Noto+Serif+Bengali:wght@500;700&display=swap" rel="stylesheet">
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rabby’s IELTS Practice Materials</title>
+<meta name="description" content="Free IELTS practice tools for Listening, Reading, Writing and Speaking, including an English to Bengali vocabulary dictionary.">
+<meta name="theme-color" content="#070b1d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0c1512;--sf:#13211b;--ln:#26392f;--tx:#e9f2ed;--mu:#8ea699;--ac:#ff5a6e}
-:root[data-theme=light]{--bg:#e9f1ed;--sf:#fff;--ln:#cfdcd5;--tx:#10231b;--mu:#58705f;--ac:#d6304a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.6 "Bricolage Grotesque",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
-body:before{content:"";position:fixed;right:-160px;top:-160px;width:440px;height:440px;border-radius:50%;background:var(--ac);opacity:.13;pointer-events:none}
-.wrap{position:relative;max-width:760px;margin:0 auto;padding:18px 18px 70px}
-.bar{display:flex;justify-content:flex-end}button{font:inherit;color:inherit;cursor:pointer;background:none;border:1px solid var(--ln);border-radius:10px;padding:6px 12px}button:hover{border-color:var(--mu)}
-a:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
-h1{font-size:clamp(2.3rem,9vw,4rem);line-height:1.02;font-weight:800;letter-spacing:-.03em;margin:34px 0 16px;max-width:12em}
-.lead{color:var(--mu);max-width:34em;margin:0 0 40px}
-.item{display:block;color:inherit;text-decoration:none;padding:22px 0;border-top:1px solid var(--ln)}.item:last-of-type{border-bottom:1px solid var(--ln)}
-.item h2{margin:6px 0 4px;font-size:1.6rem;font-weight:700;line-height:1.2}.item:hover h2{color:var(--ac)}.item p{margin:0;color:var(--mu);max-width:36em}
-.tag{display:inline-block;border:1px solid var(--ac);color:var(--ac);border-radius:6px;padding:0 9px;font-size:.85rem;font-style:italic}
-.bn{font-family:"Noto Serif Bengali","Nirmala UI",serif;color:var(--ac)}
-.foot{color:var(--mu);margin-top:26px;font-size:.95rem}
-</style></head><body><div class="wrap">
-<div class="bar"><button id="th" aria-label="Switch theme" title="Switch theme">◐</button></div>
-<h1>Rabby’s IELTS Practice Materials</h1>
-<p class="lead">Tools and practice sets for Listening, Reading, Writing and Speaking. Pick a material below to start.</p>
-<main id="list"></main>
-<p class="foot">New materials are added here as they are ready.</p>
-</div>
+:root{
+  --bg:#070b1d;--tx:#eef1fb;--mu:#9ba5c9;--ac:#ff4d6a;--ac2:#ffb547;--on:#fff;
+  --g:rgba(255,255,255,.06);--g2:rgba(255,255,255,.1);--gb:rgba(255,255,255,.14);
+  --sh:0 24px 60px rgba(2,6,23,.5),inset 0 1px 0 rgba(255,255,255,.08);
+  --grad:linear-gradient(135deg,#ff4d6a,#ff7a59);
+  --a1:rgba(255,77,106,.30);--a2:rgba(79,70,229,.38);--a3:rgba(6,182,212,.20);
+  --ui:"Plus Jakarta Sans","Hind Siliguri","Noto Sans Bengali","Nirmala UI","Kohinoor Bangla",system-ui,sans-serif;
+  --disp:"Fraunces","Noto Serif Bengali",Georgia,serif;
+  --bnf:"Noto Serif Bengali","Hind Siliguri","Nirmala UI",serif;
+  color-scheme:dark
+}
+:root[data-theme=light]{
+  --bg:#eef1fb;--tx:#0e1530;--mu:#57628c;--ac:#d3153a;--ac2:#b45309;
+  --g:rgba(255,255,255,.6);--g2:rgba(255,255,255,.85);--gb:rgba(255,255,255,.9);
+  --sh:0 18px 50px rgba(40,55,120,.14),inset 0 1px 0 #fff;
+  --grad:linear-gradient(135deg,#d3153a,#f0532f);
+  --a1:rgba(255,77,106,.22);--a2:rgba(99,102,241,.25);--a3:rgba(6,182,212,.18);
+  color-scheme:light
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--tx);font:16.5px/1.65 var(--ui);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60vmax 50vmax at 90% -10%,var(--a1),transparent 62%),radial-gradient(55vmax 48vmax at -12% 18%,var(--a2),transparent 62%),radial-gradient(48vmax 40vmax at 62% 112%,var(--a3),transparent 62%)}
+a{color:inherit;text-decoration:none}
+.bn{font-family:var(--bnf)}
+.glass{background:var(--g);border:1px solid var(--gb);box-shadow:var(--sh);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--g2)}}
+:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.w{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* Navigation */
+.nav{position:sticky;top:12px;z-index:50;margin:12px auto 0;max-width:1120px;padding:0 20px}
+.nav-in{display:flex;align-items:center;gap:14px;padding:9px 12px 9px 14px;border-radius:18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em}
+.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--grad);color:#fff;font:700 1.15rem var(--disp);box-shadow:0 6px 18px rgba(255,77,106,.4)}
+.links{margin-left:auto;display:flex;gap:4px}
+.links a{padding:7px 14px;border-radius:10px;color:var(--mu);font-weight:600;font-size:.94rem;transition:color .15s,background .15s}
+.links a:hover{color:var(--tx);background:var(--g2)}
+.tbtn{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;border:1px solid var(--gb);background:var(--g);color:var(--tx);cursor:pointer}
+.tbtn:hover{background:var(--g2)}
+.tbtn svg{width:18px;height:18px}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding:72px 0 56px}
+h1{font:700 clamp(2.5rem,6vw,4.4rem)/1.04 var(--disp);letter-spacing:-.025em;margin:0 0 20px;max-width:12em}
+.lead{color:var(--mu);font-size:1.12rem;max-width:34em;margin:0 0 30px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:14px;font-weight:700;border:1px solid var(--gb);background:var(--g);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:transform .15s,background .15s}
+.btn:hover{background:var(--g2);transform:translateY(-1px)}
+.btn.pri{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 10px 28px rgba(255,77,106,.38)}
+.btn.pri:hover{background:var(--grad);filter:brightness(1.07)}
+.feat{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.feat li{padding:6px 13px;border-radius:999px;font-size:.88rem;font-weight:600;color:var(--mu);border:1px solid var(--gb);background:var(--g)}
+
+/* Demo dictionary card: the hero's one memorable element */
+.demo{border-radius:28px;padding:26px;animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+.d-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.d-word{font:700 2.3rem/1.1 var(--disp);letter-spacing:-.01em}
+.d-pos{padding:2px 10px;border-radius:7px;font-size:.8rem;font-weight:700;color:var(--ac);background:rgba(255,77,106,.14);border:1px solid rgba(255,77,106,.28)}
+.d-ipa{color:var(--mu);font-size:.95rem;margin:2px 0 14px}
+.d-bn{font:700 1.7rem/1.5 var(--bnf);color:var(--ac);margin:0 0 16px}
+.d-vf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.d-vf div{padding:8px 10px;border-radius:12px;background:var(--g);border:1px solid var(--gb);text-align:center;font-weight:600;font-size:.95rem}
+.d-vf small{display:block;color:var(--mu);font-size:.72rem;font-weight:600}
+.d-vf .hl{background:var(--grad);border-color:transparent;color:#fff}
+.d-vf .hl small{color:rgba(255,255,255,.8)}
+.d-ex{padding:12px 14px;border-radius:14px;background:var(--g);border-left:3px solid var(--ac2);font-size:.95rem}
+.d-ex .bn{display:block;color:var(--mu);margin-top:4px;font-size:.92rem}
+
+/* Sections */
+section{padding:34px 0}
+.sh{margin:0 0 6px;font:700 clamp(1.7rem,3.4vw,2.2rem)/1.15 var(--disp);letter-spacing:-.015em}
+.ss{margin:0 0 24px;color:var(--mu);max-width:38em}
+.skills{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.sk{display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:20px}
+.sk svg{width:26px;height:26px;fill:none;stroke:var(--ac);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sk b{font-size:1.08rem}
+.sk span{font-size:.86rem;color:var(--mu)}
+a.sk:hover{background:var(--g2)}
+.sk.live span{color:var(--ac2);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.m{display:flex;flex-direction:column;gap:12px;padding:26px;border-radius:24px;transition:border-color .2s,background .2s}
+.m:hover{background:var(--g2);border-color:var(--ac)}
+.tag{align-self:flex-start;padding:2px 11px;border-radius:999px;font-size:.82rem;font-weight:700;color:var(--ac2);background:rgba(255,181,71,.13);border:1px solid rgba(255,181,71,.3)}
+.m h3{margin:0;font:700 1.5rem/1.25 var(--disp);letter-spacing:-.01em}
+.m h3 .bn{color:var(--ac)}
+.m p{margin:0;color:var(--mu);flex:1}
+.open{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ac)}
+.open svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.m:hover .open svg{transform:translateX(3px)}
+footer{padding:36px 0 56px;color:var(--mu);font-size:.92rem;border-top:1px solid var(--gb);margin-top:28px}
+
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:36px;padding-top:44px}.skills{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.links{display:none}.tbtn{margin-left:auto}.grid{grid-template-columns:1fr}.btn{flex:1;justify-content:center}.demo{padding:20px}.d-bn{font-size:1.45rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="nav-in glass">
+    <a class="logo" href="./" aria-label="Rabby’s IELTS home"><span class="mark">R</span>Rabby’s IELTS</a>
+    <nav class="links" aria-label="Sections"><a href="#skills">Skills</a><a href="#materials">Materials</a></nav>
+    <button class="tbtn" id="th" aria-label="Switch theme" title="Switch theme">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="w">
+  <section class="hero">
+    <div>
+      <h1>Practice for your IELTS band score, one skill at a time.</h1>
+      <p class="lead">Free tools and practice sets for Listening, Reading, Writing and Speaking, built with Bengali learners in mind.</p>
+      <div class="cta">
+        <a class="btn pri" href="translator/">Open the dictionary</a>
+        <a class="btn" href="#materials">Browse materials</a>
+      </div>
+      <ul class="feat">
+        <li>Bengali meanings</li><li>Verb forms V1, V2, V3</li><li>Export to Excel, Word and PDF</li>
+      </ul>
+    </div>
+
+    <div class="demo glass" aria-hidden="true">
+      <div class="d-top"><span class="d-word">mitigate</span><span class="d-pos">verb</span></div>
+      <div class="d-ipa">/ˈmɪtɪɡeɪt/</div>
+      <p class="d-bn">প্রশমিত করা, লাঘব করা</p>
+      <div class="d-vf"><div><small>V1</small>mitigate</div><div><small>V2</small>mitigated</div><div class="hl"><small>V3</small>mitigated</div></div>
+      <div class="d-ex">Trees help mitigate the effects of heat in cities.<span class="bn">গাছ শহরের তাপের প্রভাব লাঘব করতে সাহায্য করে।</span></div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <h2 class="sh">Four skills, one place</h2>
+    <p class="ss">Materials appear under each skill as they are published.</p>
+    <div class="skills" id="skills-grid"></div>
+  </section>
+
+  <section id="materials">
+    <h2 class="sh">Materials</h2>
+    <p class="ss">Pick a material to start.</p>
+    <div class="grid" id="list"></div>
+  </section>
+</main>
+
+<footer><div class="w">New materials are added here as they are ready.</div></footer>
+
 <script>
-/* To add a new material, copy one line below and change the text and link. */
+/* To add a new material, copy one line below and change the text and link.
+   Use tag 'Listening', 'Reading', 'Writing' or 'Speaking' to count it under that skill. */
 const MATERIALS=[
  {tag:'Vocabulary',title:'Shobdo <span class="bn">শব্দ</span>: English to Bengali dictionary',desc:'Look up any word in any form. Hear it, see example sentences and verb forms (V1, V2, V3), and build a study list you can export to Excel or Word.',href:'translator/'}
 ];
-document.getElementById('list').innerHTML=MATERIALS.map(m=>`<a class="item" href="${m.href}"><span class="tag">${m.tag}</span><h2>${m.title}</h2><p>${m.desc}</p></a>`).join('');
+const ARROW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const SKILLS=[
+ ['Listening','<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 15a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 2zM3 15a2 2 0 0 0 2 2h1v-5H5a2 2 0 0 0-2 2z"/>'],
+ ['Reading','<path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/>'],
+ ['Writing','<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'],
+ ['Speaking','<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>']
+];
+document.getElementById('list').innerHTML=MATERIALS.map(m=>`<a class="m glass" href="${m.href}"><span class="tag">${m.tag}</span><h3>${m.title}</h3><p>${m.desc}</p><span class="open">Open ${ARROW}</span></a>`).join('');
+document.getElementById('skills-grid').innerHTML=SKILLS.map(([n,p])=>{
+  const c=MATERIALS.filter(m=>m.tag.toLowerCase()===n.toLowerCase()).length;
+  const ic=`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+  return c?`<a class="sk glass live" href="#materials">${ic}<b>${n}</b><span>${c} ${c>1?'materials':'material'}</span></a>`
+          :`<div class="sk glass">${ic}<b>${n}</b><span>Coming soon</span></div>`;
+}).join('');
 try{document.documentElement.dataset.theme=localStorage.getItem('shobdo-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){}
 document.getElementById('th').onclick=()=>{const r=document.documentElement,n=r.dataset.theme=='dark'?'light':'dark';r.dataset.theme=n;try{localStorage.setItem('shobdo-theme',n)}catch(e){}};
-</script></body></html>
+</script>
+</body>
+</html>
