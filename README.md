@@ -1,19 +1,9 @@
 # Rabby's IELTS Practice Materials
 
-Home page (`index.html`) lists every material. The English to Bengali dictionary lives in `translator/`.
+Home page (`index.html`) lists every material. The English-to-Bengali dictionary is in `translator/`.
 
-```
-index.html              <- home page
-translator/index.html   <- Shobdo dictionary (opens at /translator/)
-```
+## GitHub Pages
 
-## Deploy on GitHub Pages
-1. Create a repository (for example `ielts`).
-2. Upload everything in this folder, keeping the `translator` folder.
-3. Settings -> Pages -> Deploy from a branch -> `main` and `/ (root)` -> Save.
-4. Live at `https://<your-username>.github.io/ielts/`; the dictionary is at `.../ielts/translator/`.
+Upload this folder's contents to the root of a public GitHub repository. In Settings → Pages, deploy from `main` and `/(root)`.
 
-## Add a new material later
-1. Put the new page in its own folder, for example `reading-set-1/index.html`.
-2. In `index.html`, copy the line inside `MATERIALS` and change `tag`, `title`, `desc` and `href` (`'reading-set-1/'`).
-3. Commit. The site updates in about a minute.
+See `README-SUPABASE.md` for the one-time setup of the public no-login shared vocabulary database and private Gemini Edge Function.

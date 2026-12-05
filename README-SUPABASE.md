@@ -1,43 +1,75 @@
-# Rabby's IELTS / Shobdo — Supabase Cloud Sync
+# Shobdo — GitHub Pages + public shared Supabase history + private Gemini key
 
-## What this update does
-- Saves looked-up words to Supabase and loads them on another device after sign-in.
-- Uses Supabase Auth + Row Level Security. Each account can access only its own words.
-- Keeps the existing History pagination: **30 words per page**, with numbered page buttons (1, 2, 3, 4, 5 …).
-- Keeps local browser storage as a cache/fallback.
+This build is deliberately **no-login**. There are no Supabase email/password accounts, no OAuth, and no per-device sign-in.
 
-## 1. Create the Supabase project
-1. Create a project at https://supabase.com/dashboard.
-2. In Project Settings → API, copy the Project URL and the anon/publishable key.
-3. In Authentication → Providers, make sure Email is enabled.
-4. In Authentication → Users, create your user with email/password. Use the same account on every device.
-5. Open SQL Editor → New query, paste all of `supabase-schema.sql`, and run it.
+## What the public version does
 
-## 2. Connect the website
-1. Open the deployed website and click **Cloud DB**.
-2. Enter the Supabase Project URL, anon/publishable key, your Supabase account email and password.
-3. Keep the same Sync space label on every device (default: `rabby-ielts-2026`).
-4. Click **Save & Sync Now**. Repeat on your phone/PC using the same Supabase account.
+- Every visitor uses the same public vocabulary history, from any browser, device, or IP address.
+- Word lookups automatically save to the shared Supabase table.
+- On startup, page return, and every minute while the page is visible, the app refreshes shared words.
+- It keeps local browser storage as a fallback/cache.
+- History pagination remains **30 words per page**.
+- Gemini requests go through a Supabase Edge Function. The Gemini API key is never placed in GitHub files or browser JavaScript.
+- The app does not offer public delete controls, so an anonymous visitor cannot delete the shared history using the app.
 
-You can optionally copy `translator/supabase-config.example.js` to
-`translator/supabase-config.js` and replace its placeholders with the Project URL
-and anon/publishable key. Do not commit any password or service_role key.
+## Important: this is genuinely public data
 
-## 3. Deploy to GitHub Pages
-Upload the contents of the `rabby-ielts` folder to your repository, preserving
-the `translator` directory and the SQL file. If you use the optional config file,
-put it beside `translator/index.html` and name it `supabase-config.js`.
+Anyone who can open the site can read the shared history and contribute new words. Anonymous visitors can also change a word record (for example its status or lookup metadata) because that is how the shared no-login system works. Do not use this database for private notes or personal information. Public access also means spam or unwanted edits are possible.
 
-## Important notes
-- This project is a static website; it cannot keep a secret database key. The SQL
-  enables RLS and requires a signed-in Supabase user. Never use the `service_role`
-  key in browser code.
-- Your previous HTML contained a Gemini API key directly in JavaScript. It has
-  been removed from this revised copy. Revoke/rotate that old key in Google AI
-  Studio / Google Cloud and enter your own key through the app's AI Key option.
-- Existing words on a device are uploaded when you connect and run the first sync.
-  Connect each device once while it still has its local words, so they merge into
-  the same cloud account.
-- Translator history already uses 30 items per page and numbered pagination.
-- This version uses email/password sign-in. Account registration is done from the
-  Supabase Dashboard (Authentication → Users); there is no public sign-up form.
+The Supabase publishable key in `translator/supabase-config.js` is designed to be used in browser code. Never add a Supabase secret/service-role key or a Gemini API key to this repository.
+
+## Step 1 — create the public database
+
+1. Open the Supabase project SQL Editor: `https://supabase.com/dashboard/project/oonajemjknatwijrmxuz/sql/new`.
+2. Paste all of `supabase-schema.sql` and run it once.
+3. The SQL is also a migration from the earlier login-based version: it makes the former `user_id` column optional, consolidates old rows into the new public space, and applies anonymous read/insert/update policies.
+4. RLS remains enabled. Anonymous visitors can read and contribute only to the `rabby-ielts-public` shared space. Public DELETE permission is revoked.
+
+## Step 2 — set the Gemini secret once (server-side)
+
+The value previously supplied as `gen-lang-client-0483011308` does **not** look like a Gemini API key; it appears to be a project/client identifier. The Gemini API needs an actual API key created in Google AI Studio. See Google's current [Gemini API key setup](https://ai.google.dev/gemini-api/docs/get-started).
+
+1. Create/copy a Gemini API key in Google AI Studio.
+2. Store it in the Supabase project as an Edge Function secret named exactly `GEMINI_API_KEY`:
+   - Supabase Dashboard → **Edge Functions** → **Secrets** → Add secret.
+   - Name: `GEMINI_API_KEY`
+   - Value: paste the actual Gemini API key.
+3. Do **not** paste that key into `index.html`, `supabase-config.js`, GitHub, or any browser prompt. The Edge Function reads it with `Deno.env.get('GEMINI_API_KEY')`.
+
+Supabase also supports setting secrets with the CLI (`supabase secrets set GEMINI_API_KEY=...`). Secrets are read server-side by Edge Functions; a newly set secret is available without putting it in the frontend.
+
+## Step 3 — deploy the Gemini proxy
+
+The repository includes `supabase/functions/gemini-overview/index.ts` and `supabase/config.toml`.
+
+From the repository root, with Supabase CLI installed:
+
+```bash
+supabase login
+supabase link --project-ref oonajemjknatwijrmxuz
+supabase functions deploy gemini-overview
+```
+
+The config sets `verify_jwt = false` because there are no users or sign-ins. The function independently checks that the request contains this project's browser-safe publishable key, applies a basic per-IP request limit, and reads the private Gemini key only from the server environment.
+
+The Edge Function is public by design, so visitors can call the AI feature through the app. A per-instance rate limit helps reduce accidental overuse but is not a full anti-abuse system. Monitor Gemini usage and configure limits/billing controls in Google AI Studio.
+
+## Step 4 — deploy to GitHub Pages
+
+1. Upload the **contents** of this `rabby-ielts` folder to the root of the public GitHub repository. Keep the `translator/` and `supabase/` folders.
+2. GitHub → **Settings → Pages** → Deploy from a branch → `main` → `/(root)` → Save.
+3. Your home page will be `https://<username>.github.io/<repo>/`; the dictionary is at `.../<repo>/translator/`.
+
+No one needs to enter the Supabase URL, publishable key, Gemini key, email, or password on any device.
+
+## Database status meanings
+
+- `Checking database…` — startup or refresh is in progress.
+- `DB Connected (N)` — the app successfully read the shared Supabase table and merged its records.
+- `DB Connection Failed` — the real database request failed; check the SQL migration, project URL/key, or network.
+- `AI Working (...)` — the secure Gemini proxy generated an answer.
+- `AI Server Error` — the Edge Function is not deployed, its secret is missing, or Gemini returned an error.
+
+## Revoke the old Gemini key
+
+The original uploaded HTML had a Gemini key embedded directly in client-side JavaScript. This public build removes it. Because that old key was present in the source file, revoke/delete it in Google AI Studio and use a newly created key only as the `GEMINI_API_KEY` Supabase Edge Function secret.
