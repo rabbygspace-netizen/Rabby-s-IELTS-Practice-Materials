@@ -192,6 +192,8 @@ textarea{resize:vertical}
 .modal-lbl{font-size:.82rem;font-weight:700;color:var(--mu);display:block;margin-top:8px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 20px;border-radius:999px;display:none;z-index:99;font-size:.9rem;font-weight:700;box-shadow:0 12px 30px rgba(2,6,23,.4)}
 
+#aiToggle{border-radius:999px;padding:5px 13px;font-size:.8rem;background:var(--soft);color:var(--ac);border-color:rgba(255,77,106,.32)}
+#aiToggle.is-off{background:var(--sf);color:var(--mu);border-color:var(--ln)}
 @media(max-width:640px){
   header{top:8px;padding:9px 11px}
   .brand-title small{display:none}
@@ -219,6 +221,7 @@ textarea{resize:vertical}
     <div class="hdr-actions">
       <span class="status-badge" id="aiStatus" title="Gemini runs through a server-side proxy"><span class="dot"></span><span id="aiStatusTxt">AI Secure Server</span></span>
       <span class="status-badge" id="dbStatus" title="Cross-device Cloud DB sync status"><span class="dot"></span><span id="dbStatusTxt">DB Not Connected</span></span>
+      <button class="ib" id="aiToggle" aria-pressed="true" title="Turn the AI Overview on or off. Off makes lookups faster.">✦ AI Overview: On</button>
       <button class="ib" id="dbBtn" title="Refresh the shared public cloud history">↻ Sync Now</button>
       <button class="ib" id="th" title="Switch theme" aria-label="Switch theme">◐</button>
     </div>
@@ -309,6 +312,17 @@ function setDbIndicator(state, text) {
   if (!el || !tx) return;
   el.className = 'status-badge' + (state === 'ok' ? ' ok' : state === 'err' ? ' err' : state === 'warn' ? ' warn' : '');
   tx.textContent = text;
+}
+
+/* --- AI OVERVIEW ON/OFF (saved on this device; Off skips the slow AI call) --- */
+const aiOn = () => { try { return localStorage.getItem('shobdo-ai') !== 'off'; } catch (e) { return true; } };
+function paintAiToggle() {
+  const b = $('#aiToggle');
+  if (!b) return;
+  b.textContent = aiOn() ? '✦ AI Overview: On' : '✦ AI Overview: Off';
+  b.classList.toggle('is-off', !aiOn());
+  b.setAttribute('aria-pressed', String(aiOn()));
+  if (!aiOn()) setAiIndicator('', 'AI Overview Off');
 }
 
 async function sbRequest(path, options = {}) {
@@ -682,6 +696,7 @@ async function tr(t) {
 
 /* Gemini AI is called through a Supabase Edge Function. The Gemini key stays server-side. */
 async function fetchGeminiOverview(word) {
+  if (!aiOn()) { setAiIndicator('', 'AI Overview Off'); return {data: null, error: ''}; }
   const cfg = getSupabaseCfg();
   if (!word || !cfg) {
     setAiIndicator('err', 'AI Server Not Configured');
@@ -766,10 +781,19 @@ function rankedSynonyms(w, max = 12) {
     });
   });
 
-  return [...rankMap.entries()]
+  const top = [...rankMap.entries()]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .slice(0, max)
-    .map(([word, score], idx) => ({word, score, rank: idx + 1}));
+    .map(([word, score]) => ({word, score}));
+
+  /* Order the chosen synonyms by everyday use: most common first, harder words last.
+     Uses word frequency (w.synFreq); words without data go after, shorter/simpler first. */
+  const fq = w.synFreq || {};
+  const known = x => fq[x.word] > 0;
+  top.sort((a, b) => known(a) && known(b) ? fq[b.word] - fq[a.word]
+    : known(a) ? -1 : known(b) ? 1
+    : a.word.length - b.word.length || b.score - a.score);
+  return top.map((x, idx) => ({...x, rank: idx + 1}));
 }
 
 const uni = (w, k, max = 12) => {
@@ -1248,7 +1272,7 @@ async function enrich(e) {
       persist(e);
       sync(e);
     }
-  } else {
+  } else if (aiOn()) {
     setAiIndicator('ok', `AI Working (${e.aiOverview.model || 'Gemini'})`);
   }
 
@@ -1333,7 +1357,11 @@ function show() {
   const c = cur;
   const f = c.form;
   const hl = (f && f.keys) || [];
-  const bn45 = topBengaliMeanings(c, 5).join(', ');
+  const typedLc = String(c.typed || '').trim().toLowerCase();
+  const isForm = !!typedLc && !/\s/.test(typedLc) && typedLc !== String(c.word).toLowerCase();
+  const formBn = isForm && c.formBn && c.formBn[typedLc] && c.formBn[typedLc].length ? c.formBn[typedLc] : null;
+  const shownWord = isForm ? typedLc : c.word;
+  const bn45 = formBn ? formBn.join(', ') : topBengaliMeanings(c, 5).join(', ');
   const formInfo = describeTypedForm(c);
   const aiBlk = buildAiOverviewBlock(c);
   const synsRanked = rankedSynonyms(c, 12);
@@ -1344,9 +1372,9 @@ function show() {
   const keep = ($('#mys') || {}).value || '';
 
   const SynSection = list => list && list.length
-    ? `<div class="sa"><b>Synonyms (High → Low Match)</b> <span class="mu">(${list.length})</span><div>${list.map(x => {
+    ? `<div class="sa"><b>Synonyms (Common → Advanced)</b> <span class="mu">(${list.length})</span><div>${list.map(x => {
       const b = gloss(x.word);
-      return `<button class="pl" data-lk="${esc(x.word)}" title="Match priority #${x.rank}"><span class="rank-num">#${x.rank}</span><span>${esc(x.word)}</span>${b ? `<span class="b pill-bn">· ${esc(b)}</span>` : ''}</button>`;
+      return `<button class="pl" data-lk="${esc(x.word)}" title="Everyday-use order #${x.rank}"><span class="rank-num">#${x.rank}</span><span>${esc(x.word)}</span>${b ? `<span class="b pill-bn">· ${esc(b)}</span>` : ''}</button>`;
     }).join('')}</div></div>`
     : '';
 
@@ -1363,9 +1391,10 @@ function show() {
 
   let h = `<article class="sheet">
     <div class="row">
-      <h2>${esc(c.word)}</h2>
-      <button class="ib" data-say="${esc(c.word)}" data-au="${esc(c.audio || '')}" title="Listen in English">🔊</button>
-      <span class="mu">${esc(c.phonetic)}</span>
+      <h2>${esc(shownWord)}</h2>
+      <button class="ib" data-say="${esc(shownWord)}" data-au="${esc(isForm ? '' : (c.audio || ''))}" title="Listen in English">🔊</button>
+      <span class="mu">${esc(isForm ? '' : c.phonetic)}</span>
+      ${isForm ? `<span class="mu">base form: <b>${esc(c.word)}</b></span>` : ''}
       <span class="sp"></span>
       <span class="seg" role="group" aria-label="Mastery">
         ${['new','learning','mastered'].map(s => `<button data-st="${s}" class="${c.status === s ? 'on '+s : ''}">${s}</button>`).join('')}
@@ -1377,6 +1406,7 @@ function show() {
   }
 
   /* 1. Direct Bengali meaning + 4-5 Bengali meanings right away */
+  if (isForm) h += `<div class="mu">${formBn ? 'Meaning of' : 'Translating'} “${esc(typedLc)}”</div>`;
   h += `<div class="row">
       <div class="bn big">${esc(bn45 || c.bn || '—')}</div>
       <button class="ib" data-bsay="${esc(bn45 || c.bn)}" title="বাংলা শুনুন">🔊</button>
@@ -1388,7 +1418,7 @@ function show() {
   }
 
   /* 3. AI Overview (English only, with clear AI working / fallback status badge) */
-  if (aiBlk.overview || aiBlk.meanings.length || aiBlk.note) {
+  if (aiOn() && (aiBlk.overview || aiBlk.meanings.length || aiBlk.note)) {
     const badgeHtml = aiBlk.isAi
       ? `<span class="ai-pill live">● Gemini AI Active (${esc(aiBlk.model)})</span>`
       : `<span class="ai-pill fallback">● Dictionary Fallback (AI Not Active)</span>`;
@@ -1490,18 +1520,69 @@ function recent() {
     .join('');
 }
 
+/* --- MEANING OF THE EXACT FORM TYPED (e.g. "yields"), saved per form --- */
+async function ensureFormBn(e, k) {
+  k = String(k || '').trim().toLowerCase();
+  if (!k || /\s/.test(k) || k === String(e.word).toLowerCase()) return;
+  e.formBn = e.formBn || {};
+  if (e.formBn[k] && e.formBn[k].length) return;
+  try {
+    const g = await gt(k);
+    const list = [...new Set([
+      ...String((g && g.t) || '').split(/[,;।/]+/).map(s => s.trim()),
+      ...((g && g.bd) || []).flatMap(x => (x.w || []).map(m => m.bn))
+    ])].filter(Boolean).slice(0, 5);
+    if (!list.length) return;
+    e.formBn[k] = list;
+    persist(e);
+    sync(e);
+  } catch (x) {}
+}
+
+/* --- SYNONYM COMMONNESS: word frequency per synonym, fetched once and saved --- */
+const freqOf = x => { const t = (x.tags || []).find(t => /^f:/.test(t)); return t ? parseFloat(t.slice(2)) : NaN; };
+async function ensureSynFreq(e, quiet) {
+  try {
+    e.synFreq = e.synFreq || {};
+    const need = rankedSynonyms(e, 12).map(x => x.word).filter(t => e.synFreq[t] === undefined);
+    if (!need.length) return false;
+    let got = false;
+    await Promise.all(need.map(async t => {
+      const r = await dm('sp=' + encodeURIComponent(t) + '&max=3');
+      if (!r || !r.length) return;
+      const hit = r.find(x => x.word && x.word.toLowerCase() === t);
+      const f = hit ? freqOf(hit) : NaN;
+      e.synFreq[t] = isNaN(f) ? 0 : f;
+      got = true;
+    }));
+    if (got) persist(quiet ? false : e);
+    return got;
+  } catch (x) { return false; }
+}
+let warmBusy = false;
+async function warmSynFreq(arr) {
+  if (warmBusy) return;
+  warmBusy = true;
+  let changed = false;
+  try { for (const w of arr) { if (await ensureSynFreq(w, true)) changed = true; } } finally { warmBusy = false; }
+  if (changed && !$('#p2').hidden) list();
+}
+
 function touch(e, k, w) {
   e.looks = (e.looks || 0) + 1;
   e.last = Date.now();
   cur = {...e, form: e.seen[k] || null, typed: w};
-  if (e.aiOverview) {
+  if (e.aiOverview && aiOn()) {
     setAiIndicator('ok', `AI Working (${e.aiOverview.model || 'Gemini'})`);
   }
   persist(e);
   show();
   recent();
   count();
-  (e.v >= 19 && !e.weak && e.enriched ? Promise.resolve() : refresh(e)).then(() => enrich(e));
+  ensureFormBn(e, k);
+  (e.v >= 19 && !e.weak && e.enriched ? Promise.resolve() : refresh(e))
+    .then(() => ensureSynFreq(e)).then(ch => { if (ch) sync(e); })
+    .then(() => enrich(e));
 }
 
 function adopt(r, k, w) {
@@ -1613,7 +1694,7 @@ function list() {
   $('#wl').innerHTML = l.length
     ? l.slice((pg - 1) * PER, pg * PER).map(w => {
       const bn34 = topBengaliMeanings(w, 4).join(' · ');
-      const topSyns = rankedSynonyms(w, 5).map(s => s.word);
+      const topSyns = rankedSynonyms(w, 12).slice(0, 5).map(s => s.word);
       const shortPosList = [...new Set((w.pos || []).map(p => toShortPos(p.pos)).filter(Boolean))];
 
       return `<div class="card hist-card${w.status === 'mastered' ? ' done' : ''}">
@@ -1630,7 +1711,7 @@ function list() {
 
         ${topSyns.length ? `
           <div class="hist-syn">
-            <span class="hist-syn-lbl">Top synonyms</span>
+            <span class="hist-syn-lbl">Common → advanced</span>
             ${topSyns.map(s => `<button class="pl" style="padding:2px 9px;font-size:.82rem" data-lk="${esc(s)}">${esc(s)}</button>`).join('')}
           </div>` : ''}
 
@@ -1653,6 +1734,7 @@ function list() {
       `<span class="mu">${(pg - 1) * PER + 1}–${Math.min(pg * PER, l.length)} of ${l.length}</span>`
     : '';
   count();
+  warmSynFreq(l.slice((pg - 1) * PER, pg * PER));
 }
 
 /* --- FLASHCARD STUDY --- */
@@ -1668,7 +1750,7 @@ function card() {
       ${flip
         ? `<div class="bn big">${esc(bn34 || w.bn)}</div>
            <div>${esc(w.short_en || w.explain_en || '')}</div>
-           ${rankedSynonyms(w, 4).length ? `<div class="mu" style="margin-top:6px">Synonyms: ${rankedSynonyms(w, 4).map(s => esc(s.word)).join(', ')}</div>` : ''}`
+           ${rankedSynonyms(w, 12).slice(0, 4).length ? `<div class="mu" style="margin-top:6px">Synonyms: ${rankedSynonyms(w, 12).slice(0, 4).map(s => esc(s.word)).join(', ')}</div>` : ''}`
         : `<h2>${esc(w.word)}</h2>
            <div class="mu">${esc(w.phonetic)} — tap or press Space to reveal</div>`}
     </div>
@@ -1726,7 +1808,7 @@ const studyRow = w => {
   const posTags = [...new Set((w.pos || []).map(p => toShortPos(p.pos)).filter(Boolean))].join(', ');
   const bn4 = topBengaliMeanings(w, 4).join(', ');
   const meanings = [bn4, w.short_en].filter(Boolean).join(' — ');
-  const synonyms = rankedSynonyms(w, 7).map(s => s.word).join(', ');
+  const synonyms = rankedSynonyms(w, 12).slice(0, 7).map(s => s.word).join(', ');
   const taggedForms = normalizeFam(w.fam, w.word, w.pos, w.glossBn)
     .slice(0, 8)
     .map(f => f.tag ? `${f.w} (${f.tag})` : f.w)
@@ -1990,6 +2072,20 @@ $('#pd').onclick = pdf;
 $('#st').onclick = study;
 $('#xl').onclick = xl;
 $('#wd').onclick = wd;
+$('#aiToggle').onclick = () => {
+  try { localStorage.setItem('shobdo-ai', aiOn() ? 'off' : 'on'); } catch (x) {}
+  paintAiToggle();
+  const entry = cur && words.find(x => x.id === cur.id);
+  if (aiOn()) {
+    setAiIndicator('', 'AI Secure Server');
+    toast('AI Overview is on');
+    if (entry && !entry.aiOverview) { entry.enriched = false; enrich(entry); }
+  } else {
+    toast('AI Overview is off. Lookups will be faster.');
+  }
+  if (cur) show();
+};
+paintAiToggle();
 
 $('#bk').onclick = () => {
   if (!words.length) return toast('No words to backup');
